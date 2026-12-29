@@ -8,24 +8,25 @@ Site completo num **único ficheiro HTML** (`index.html`) — funciona offline, 
 
 | Ecrã | O que faz |
 |---|---|
-| 📊 **Painel do Mês** | Previsto × Pago × Em atraso, gráficos animados (anel, barras, donut), lista de pendentes filtrável por turma |
-| 👥 **Alunos & Encarregados** | Cadastro simples: nome, turma, propina em Kz, encarregado e WhatsApp |
-| 💰 **Dar Baixa & Recibo** | Dinheiro, TPA, Multicaixa Express ou transferência + foto do comprovativo → recibo em **PDF / imagem / impressão A5** com logótipo da escola |
-| 📱 **Cobrar Pendentes** | Um clique abre o WhatsApp do encarregado com o lembrete já escrito (modelo personalizável) |
-| ⚙️ **Definições** | Dados da escola, logótipo, modelo de mensagem, exportação CSV (Excel), backup/importação JSON |
+| 📊 **Painel do Mês** | Previsto × Pago × Em atraso, lista de pendentes filtrável por turma |
+| 👥 **Alunos & Encarregados** | Cadastro: nome, turma, propina em Kz, encarregado e WhatsApp |
+| 💰 **Dar Baixa & Recibo** | Dinheiro, TPA, Multicaixa Express ou transferência + foto do comprovativo → recibo em **PDF / impressão A5** |
+| 📱 **Cobrar Pendentes** | Um clique abre o WhatsApp do encarregado com o lembrete já escrito |
+| ⚙️ **Definições** | Dados da escola, modelo de mensagem, exportação CSV, backup/importação JSON |
 
 ## 🚀 Como usar
 
-1. Descarregar o `index.html`
-2. Abrir com **Chrome** (no telemóvel: partilhar → *Adicionar ao ecrã principal* para ficar como app)
-3. O sistema abre com **alunos fictícios** para explorar — em **Definições → Apagar tudo** para começar a usar a sério
+1. Abra o ficheiro [`index.html`](index.html) no **Chrome** (ou descarregue-o)
+2. No telemóvel: partilhar → *Adicionar ao ecrã principal* para ficar como app
+3. Clique em **Ver demonstração** para explorar com alunos de exemplo
+4. Em **Definições → Apagar tudo** para começar a usar a sério com os seus dados
 
-Os dados ficam guardados no próprio aparelho (localStorage). Para mudar de telemóvel: **Definições → Exportar backup**.
+Os dados ficam guardados no próprio aparelho (`localStorage`). Para mudar de telemóvel: **Definições → Exportar backup**.
 
 ## 🎨 Identidade
 
-- Logótipo oficial: boné de formatura + livro + figura de sucesso — **azul-marinho, azul-real e dourado**
 - Temas **escuro navy** e **claro**, 100% responsivo (desktop e telemóvel)
+- Cores: azul-marinho, azul-real e dourado
 
 ## 💳 Planos (para venda)
 
@@ -38,9 +39,13 @@ Os dados ficam guardados no próprio aparelho (localStorage). Para mudar de tele
 ## 🛠️ Tecnologia
 
 - HTML + CSS + JavaScript puro — **zero dependências de servidor**
-- Gráficos SVG animados feitos à mão (sem bibliotecas)
-- Recibos: jsPDF (CDN) com fallback para impressão quando não há internet
-- Armazenamento: localStorage com memória de reserva
+- Recibos: jsPDF (CDN) com fallback para impressão
+- Armazenamento: localStorage
+
+## 📁 Estrutura do repositório
+
+- `index.html` — **aplicação completa e funcional** (use este ficheiro)
+- `src/gh/` — fragmentos antigos do código (histórico; não necessários para usar a app)
 
 ---
 
