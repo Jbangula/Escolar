@@ -1,0 +1,92 @@
+ 12.3 3a8.6 8.6 0 0 1 8.7 8.5z"/><path d="M9.3 8.6c.6 2.7 3.2 5.3 5.9 5.8"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/>',
+dl:'<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+camera:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
+check:'<path d="M5 13l4 4L19 7"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+chevL:'<path d="m15 6-6 6 6 6"/>',
+chevR:'<path d="m9 6 6 6-6 6"/>',
+edit:'<path d="M4 20h4L20.5 7.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M13.5 6.5l3 3"/>',
+trash:'<path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M16 15h2"/>',
+alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
+send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+chart:'<path d="M5 20V10m7 10V4m7 16v-6M3 20h18"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+img:'<rect x="3" y="5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10.5" r="1.7"/><path d="m5 19 5-5 3 3 3.5-3.5L21 18"/>',
+arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'
+};
+function ic(n,cls){return `<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;}
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtInt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fmtKz(n){return fmtInt(n)+' Kz';}
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function pad(n){return String(n).padStart(2,'0');}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fmtDate(iso){if(!iso)return '—';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function monthKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function curMonthKey(){return monthKey(new Date());}
+function shiftMonth(mk,delta){const[y,m]=mk.split('-').map(Number);const d=new Date(y,m-1+delta,1);return monthKey(d);}
+function mkLabel(mk){const[y,m]=mk.split('-').map(Number);return MONTHS[m-1]+' '+y;}
+function mkShort(mk){const[y,m]=mk.split('-').map(Number);return MSHORT[m-1]+' '+String(y).slice(2);}
+function monthOptions(from,to){const out=[];let mk=from;let i=0;while((from<=to?mk<=to:mk>=to)&&i<40){out.push(mk);mk=shiftMonth(mk,from<=to?1:-1);i++;}return out;}
+function normPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('244'))return d;if(d.length===9&&d.startsWith('9'))return '244'+d;return d;}
+function waLink(phone,text){return 'https://wa.me/'+normPhone(phone)+'?text='+encodeURIComponent(text);}
+function resizeImage(file,max,q){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const sc=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
+function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.innerHTML=ic(err?'x':'check')+`<span>${esc(msg)}</span>`;$('#toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},2800);}
+
+/* ---------- base de dados ---------- */
+const DEFAULT_TPL='Bom dia, Sr(a). {encarregado}! Lembramos que a propina de {mes} do(a) aluno(a) {aluno} ({turma}) no valor de {valor} Kz venceu dia {vencimento}. Se já tiver efetuado o pagamento, envie por favor o comprovativo para atualizarmos o registo. Obrigado! — {escola}';
+function defaultDB(){return {v:1,school:{name:'A Minha Escola',logo:null,whatsapp:'',dueDay:5,tpl:DEFAULT_TPL},students:[],payments:[],receiptSeq:{},reminders:{}};}
+const MEMSTORE={};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return MEMSTORE[k]!==undefined?MEMSTORE[k]:null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){if(e&&e.name==='QuotaExceededError')toast('Armazenamento cheio! Exporte um backup e apague comprovativos antigos.',true);MEMSTORE[k]=v;return false;}}
+function loadDB(){try{const raw=lsGet(LS);if(!raw)return defaultDB();const d=JSON.parse(raw);return Object.assign(defaultDB(),d,{school:Object.assign(defaultDB().school,d.school||{})});}catch(e){return defaultDB();}}
+function storageHasDB(){return !!lsGet(LS);}
+function saveDB(){return lsSet(LS,JSON.stringify(DB));}
+function studentById(id){return DB.students.find(s=>s.id===id);}
+function paymentById(id){return DB.payments.find(p=>p.id===id);}
+function activeStudents(){return DB.students.filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt'));}
+
+/* ---------- recibos & mensagens ---------- */
+function receiptNextNo(dateISO){const y=dateISO.slice(0,4);DB.receiptSeq[y]=(DB.receiptSeq[y]||0)+1;return 'R-'+y+'-'+String(DB.receiptSeq[y]).padStart(4,'0');}
+function addPayment(o){const st=o.student;const p={id:uid(),no:receiptNextNo(o.dateISO),date:o.dateISO,studentId:st.id,monthKey:o.monthKey,amount:o.amount,method:o.method,note:o.note||'',proof:o.proof||null,snap:{name:st.name,turma:st.turma,guardian:st.guardian,whatsapp:st.whatsapp,fee:st.fee}};DB.payments.push(p);return p;}
+function reminderMsg(st,mk){const t=DB.school.tpl||DEFAULT_TPL;return t.replace(/\{encarregado\}/g,st.guardian).replace(/\{aluno\}/g,st.name).replace(/\{turma\}/g,st.turma).replace(/\{valor\}/g,fmtInt(st.fee)).replace(/\{mes\}/g,mkLabel(mk)).replace(/\{vencimento\}/g,DB.school.dueDay).replace(/\{escola\}/g,DB.school.name);}
+function receiptMsg(p){const s=p.snap;return '✅ *'+DB.school.name+'* — Recibo nº '+p.no+'\n\nRecebemos de Sr(a). '+s.guardian+' o pagamento da propina de '+mkLabel(p.monthKey)+' do(a) '+s.name+' ('+s.turma+').\n\n💰 Valor: '+fmtInt(p.amount)+' Kz\n💳 Forma: '+p.method+'\n🗓️ Data: '+fmtDate(p.date)+'\n\nO recibo oficial está em anexo. Obrigado!';}
+
+/* ---------- cálculos ---------- */
+function paidFor(sid,mk){return DB.payments.filter(p=>p.studentId===sid&&p.monthKey===mk).reduce((a,p)=>a+p.amount,0);}
+function overdueState(mk){const cur=curMonthKey();if(mk>cur)return 'future';if(mk<cur)return true;return new Date().getDate()>DB.school.dueDay;}
+function statusFor(st,mk){const paid=paidFor(st.id,mk);if(paid>=st.fee&&st.fee>0||paid>0&&st.fee===0)return{paid,fee:st.fee,falta:0,status:'pago'};const os=overdueState(mk);const status=paid>0?'parcial':(os==='future'?'futuro':(os===true?'atrasado':'pendente'));return{paid,fee:st.fee,falta:st.fee-paid,status};}
+function monthTotals(mk){const sts=activeStudents();const previsto=sts.reduce((a,s)=>a+s.fee,0);const pays=DB.payments.filter(p=>p.monthKey===mk);const pago=pays.reduce((a,p)=>a+p.amount,0);const falta=Math.max(0,previsto-pago);const pend=sts.map(s=>({s,...statusFor(s,mk)})).filter(x=>x.status!=='pago');const ord={atrasado:0,parcial:1,pendente:2,futuro:3};pend.sort((a,b)=>ord[a.status]-ord[b.status]||b.falta-a.falta);const os=overdueState(mk);return{previsto,pago,falta,pend,taxa:previsto?Math.min(100,Math.round(pago/previsto*100)):0,emAtraso:os===true?falta:0,state:os,nRecibos:pays.length};}
+function methodsFor(mk){const pays=DB.payments.filter(p=>p.monthKey===mk);return METHODS.map((m,i)=>{const ps=pays.filter(p=>p.method===m);return{method:m,idx:i,total:ps.reduce((a,p)=>a+p.amount,0),count:ps.length};}).filter(x=>x.count>0);}
+function turmaStats(mk){const map={};activeStudents().forEach(s=>{if(!map[s.turma])map[s.turma]={turma:s.turma,previsto:0,pago:0};map[s.turma].previsto+=s.fee;map[s.turma].pago+=paidFor(s.id,mk);});return Object.values(map).map(t=>({...t,pct:t.previsto?Math.min(100,Math.round(t.pago/t.previsto*100)):0})).sort((a,b)=>b.previsto-a.previsto);}
+function monthsBack(mk,n){const out=[];for(let i=n-1;i>=0;i--)out.push(shiftMonth(mk,-i));return out;}
+function reminderSentToday(st,mk){const r=DB.reminders[st.id+'|'+mk];if(!r)return false;const d=new Date(r);const n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();}
+
+/* ---------- CSV ---------- */
+function downloadFile(name,mime,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
+function csvCell(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function paymentsCSV(pays){const head=['Recibo','Data','Aluno','Turma','Encarregado','Propina de','Forma','Valor (Kz)','Comprovativo'];const rows=pays.map(p=>[p.no,fmtDate(p.date),p.snap.name,p.snap.turma,p.snap.guardian,mkLabel(p.monthKey),p.method,p.amount,p.proof?'Sim':'Não'].map(csvCell).join(';'));return '\uFEFF'+head.join(';')+'\r\n'+rows.join('\r\n');}
+function sanit(name){return String(name).replace(/[^\w\u00C0-\u0249-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');}
+
+/* ---------- dados de demonstração ---------- */
+function demoProof(i){const c=document.createElement('canvas');c.width=420;c.height=300;const x=c.getContext('2d');x.fillStyle='#f2f2ee';x.fillRect(0,0,420,300);x.fillStyle='#1a1a1a';x.fillRect(0,0,420,54);x.fillStyle='#fff';x.font='bold 19px Arial';x.fillText('COMPROVATIVO DE PAGAMENTO',20,34);x.fillStyle='#666';x.font='12px Arial';x.fillText('Referência: '+String(100000+i*137),24,90);x.fillText('Operação: PROPINA ESCOLAR',24,116);x.fillStyle='#1a1a1a';x.font='bold 22px Arial';x.fillText((i%2?'TPA':'MULTICAIXA EXPRESS'),24,170);x.fillStyle='#999';for(let r=0;r<3;r++)x.fillRect(24,200+r*24,300-((i*37+r*53)%160),10);x.fillStyle='#444';x.font='12px Arial';x.fillText('Exemplo — Centro Educativo Kwanza',24,282);return c.toDataURL('image/jpeg',.55);}
+function seedDemo(){
+  const school={name:'Centro Educativo Kwanza',logo:null,whatsapp:'923 000 111',dueDay:5,tpl:DEFAULT_TPL};
+  const R=[
+    ['Ana Beatriz Kiala','Creche A','Joana Kiala','923 111 222',25000],
+    ['Mateus Dala','Creche A','António Dala','924 333 444',25000],
+    ['Esperança Chissola','Creche A','Rosa Chissola','925 999 111',25000],
+    ['Luísa Van-Dúnem','Creche B','Isabel Van-Dúnem','925 555 666',25000],
+    ['José Pedro Cassule','Creche B','Manuel Cassule','926 777 888',25000],
+    ['Maitê Nsingi','1.ª Classe','Domingas Nsingi','927 999 000',20000],
+    ['Rafael M
