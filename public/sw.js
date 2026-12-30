@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestao-propinas-v2';
+const CACHE_NAME = 'gestao-propinas-v3';
 const PRECACHE = [
   '/',
   '/index.html',
@@ -29,7 +29,8 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never cache Firebase Auth/Firestore API traffic
+  // Never cache backend API or Firebase Auth traffic
+  if (url.pathname.startsWith('/api/')) return;
   if (url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts.googleapis.com')) return;
   if (url.hostname.includes('firebaseio.com') || url.hostname.includes('firebaseapp.com') || url.hostname.includes('gstatic.com') && url.pathname.includes('firebasejs')) {
     return;
