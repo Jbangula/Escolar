@@ -3,215 +3,2370 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PropinaZap — Gestão de propinas escolar</title>
-<meta name="theme-color" content="#070708" id="metaTheme">
+<title>Gestão de Propinas — Educação em Primeiro Lugar</title>
+<meta name="description" content="Gestão de Propinas — saiba quem deve propina em 10 segundos, controle multas e descontos, caixa, recibos PDF/PNG, fila de WhatsApp e sincronização na nuvem.">
+<meta property="og:title" content="Gestão de Propinas — Educação em Primeiro Lugar">
+<meta property="og:description" content="Sistema completo de gestão de propinas escolares para creches, colégios e centros de formação.">
+<meta name="theme-color" content="#030c26" id="metaTheme">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070708'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EPZ%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Propinas">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer onerror="window.__nojspdf=1"></script>
+<script src="/pwa.js" defer></script>
 <style>
+/* ============ GESTÃO DE PROPINAS — Design System ============ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--font-d:'Space Grotesk',system-ui,sans-serif;--font-b:'Inter',system-ui,sans-serif;--r:16px;--r-s:10px}
-html[data-theme="dark"]{--bg:#070708;--bg2:#0b0b0d;--surface:#101014;--text:#f4f4f2;--muted:#8f8f98;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);--soft:rgba(255,255,255,.055);--soft2:rgba(255,255,255,.1);--accent:#f4f4f2;--accent-text:#0a0a0b;--c1:#f4f4f2;--c2:#9a9aa2;--c3:#5c5c66;--shadow:0 24px 70px rgba(0,0,0,.5);color-scheme:dark}
-html[data-theme="light"]{--bg:#f5f5f2;--bg2:#efefec;--surface:#fff;--text:#0d0d0f;--muted:#66666e;--line:rgba(0,0,0,.1);--line2:rgba(0,0,0,.22);--soft:rgba(0,0,0,.045);--soft2:rgba(0,0,0,.08);--accent:#0d0d0f;--accent-text:#fff;--c1:#0d0d0f;--c2:#5c5c66;--c3:#9a9aa2;--shadow:0 24px 70px rgba(0,0,0,.14);color-scheme:light}
-html,body{height:100%}body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:var(--font-d);font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.micro{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.num{font-family:var(--font-d);font-variant-numeric:tabular-nums;font-weight:700}
+:root{
+  --font-d:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-b:'DM Sans',system-ui,-apple-system,sans-serif;
+  --font-m:'JetBrains Mono',ui-monospace,monospace;
+  --r:16px;--r-s:10px;--r-xs:8px;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+  --ease-fast:cubic-bezier(0.16,1,0.3,1);
+}
+html[data-theme="dark"]{
+  --bg:#030c26;--bg2:#07153d;--surface:#0a1c4f;--surface2:#0f2666;
+  --surface-glass:rgba(8,22,64,0.84);
+  --text:#f5f8ff;--muted:#a1b6e3;
+  --line:rgba(147,178,240,0.16);--line2:rgba(147,178,240,0.3);
+  --soft:rgba(255,255,255,0.055);--soft2:rgba(255,255,255,0.11);
+  --navy:#001b5e;--royal:#0a66e0;--royal-deep:#0044a8;
+  --gold:#ffb300;--gold-strong:#f59e00;
+  --accent:#ffb300;--accent-hover:#ffc333;--accent-text:#031233;
+  --active-bg:#0a66e0;--active-text:#ffffff;
+  --orb-1:rgba(10,102,224,0.38);--orb-2:rgba(255,179,0,0.18);--orb-3:rgba(0,68,168,0.42);
+  --grid-dot:rgba(147,178,240,0.11);
+  --swoosh-1:rgba(255,179,0,0.28);--swoosh-2:rgba(25,120,240,0.24);
+  --c1:#2082ff;--c2:#ffb300;--c3:#7ca4e8;--c4:#2b4a8a;
+  --status-paid-bg:rgba(10,102,224,0.22);--status-paid-fg:#99c5ff;
+  --status-part-bg:rgba(255,179,0,0.18);--status-part-fg:#ffd266;
+  --status-late-bg:rgba(220,53,69,0.2);--status-late-fg:#ff9aa3;
+  --status-pend-bg:rgba(161,182,227,0.14);--status-pend-fg:#b6c7ea;
+  --ok-fg:#7de8a6;--ok-bg:rgba(22,163,74,0.2);
+  --err-fg:#ff9aa3;--err-bg:rgba(220,53,69,0.2);
+  --shadow:0 24px 64px rgba(0,6,24,0.55);--shadow-sm:0 8px 24px rgba(0,6,24,0.32);
+  --logo-bg:#ffffff;--logo-border:rgba(255,255,255,0.25);--logo-filter:none;
+  --danger:#ff6b78;color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f5f8fd;--bg2:#eaf0fa;--surface:#ffffff;--surface2:#f0f4fc;
+  --surface-glass:rgba(255,255,255,0.9);
+  --text:#001b5e;--muted:#475d8f;
+  --line:rgba(0,27,94,0.1);--line2:rgba(0,27,94,0.22);
+  --soft:rgba(0,27,94,0.045);--soft2:rgba(0,27,94,0.09);
+  --navy:#001b5e;--royal:#0057c8;--royal-deep:#003d91;
+  --gold:#c97c00;--gold-strong:#f59e00;
+  --accent:#0057c8;--accent-hover:#00449e;--accent-text:#ffffff;
+  --active-bg:#0057c8;--active-text:#ffffff;
+  --orb-1:rgba(0,87,200,0.13);--orb-2:rgba(255,179,0,0.13);--orb-3:rgba(0,27,94,0.08);
+  --grid-dot:rgba(0,27,94,0.085);
+  --swoosh-1:rgba(245,158,0,0.26);--swoosh-2:rgba(0,87,200,0.16);
+  --c1:#0057c8;--c2:#f59e00;--c3:#5c85c7;--c4:#c3d4f0;
+  --status-paid-bg:rgba(0,87,200,0.11);--status-paid-fg:#00449e;
+  --status-part-bg:rgba(245,158,0,0.16);--status-part-fg:#8a5200;
+  --status-late-bg:rgba(192,38,53,0.11);--status-late-fg:#991b27;
+  --status-pend-bg:rgba(0,27,94,0.07);--status-pend-fg:#3c5280;
+  --ok-fg:#15803d;--ok-bg:rgba(22,163,74,0.12);
+  --err-fg:#991b27;--err-bg:rgba(192,38,53,0.12);
+  --shadow:0 24px 60px rgba(0,27,94,0.12);--shadow-sm:0 6px 20px rgba(0,27,94,0.07);
+  --logo-bg:#ffffff;--logo-border:rgba(0,27,94,0.12);--logo-filter:none;
+  --danger:#b91c1c;color-scheme:light;
+}
+html[data-theme="bw"]{
+  --bg:#000000;--bg2:#0d0d0d;--surface:#141414;--surface2:#1f1f1f;
+  --surface-glass:rgba(12,12,12,0.9);
+  --text:#ffffff;--muted:#b5b5b5;
+  --line:rgba(255,255,255,0.16);--line2:rgba(255,255,255,0.34);
+  --soft:rgba(255,255,255,0.06);--soft2:rgba(255,255,255,0.13);
+  --navy:#000000;--royal:#ffffff;--royal-deep:#d4d4d4;
+  --gold:#ffffff;--gold-strong:#e5e5e5;
+  --accent:#ffffff;--accent-hover:#e5e5e5;--accent-text:#000000;
+  --active-bg:#ffffff;--active-text:#000000;
+  --orb-1:rgba(255,255,255,0.09);--orb-2:rgba(200,200,200,0.07);--orb-3:rgba(130,130,130,0.08);
+  --grid-dot:rgba(255,255,255,0.12);
+  --swoosh-1:rgba(255,255,255,0.16);--swoosh-2:rgba(180,180,180,0.12);
+  --c1:#ffffff;--c2:#a3a3a3;--c3:#6b6b6b;--c4:#363636;
+  --status-paid-bg:#ffffff;--status-paid-fg:#000000;
+  --status-part-bg:rgba(255,255,255,0.18);--status-part-fg:#ffffff;
+  --status-late-bg:rgba(255,255,255,0.08);--status-late-fg:#ffffff;
+  --status-pend-bg:rgba(255,255,255,0.06);--status-pend-fg:#c9c9c9;
+  --ok-fg:#ffffff;--ok-bg:rgba(255,255,255,0.16);
+  --err-fg:#ffffff;--err-bg:rgba(255,255,255,0.08);
+  --shadow:0 24px 64px rgba(0,0,0,0.75);--shadow-sm:0 8px 24px rgba(0,0,0,0.5);
+  --logo-bg:#ffffff;--logo-border:rgba(255,255,255,0.4);--logo-filter:grayscale(100%) contrast(1.18);
+  --danger:#ffffff;color-scheme:dark;
+}
+
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--font-b);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;position:relative;
+  transition:background .28s var(--ease-fast),color .28s var(--ease-fast);
+}
+::selection{background:var(--accent);color:var(--accent-text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+svg{display:block}
+h1,h2,h3,h4{font-family:var(--font-d);font-weight:700;letter-spacing:-0.025em;line-height:1.1;text-wrap:balance}
+.kicker{font-size:12.5px;font-weight:600;letter-spacing:0.02em;color:var(--gold);margin-bottom:6px;display:block}
+.sublabel{font-size:12.5px;font-weight:500;color:var(--muted)}
+.num,.tabular{font-family:var(--font-d);font-variant-numeric:tabular-nums;font-weight:700}
+.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);padding:10px 18px;border-radius:var(--r-s);font-weight:600;font-size:14px;transition:.15s;white-space:nowrap}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.link-btn{color:inherit;text-align:left;font-weight:600;cursor:pointer;text-decoration:none}
+.link-btn:hover{text-decoration:underline;color:var(--gold)}
+
+/* ============ FUNDO DINÂMICO ============ */
+.dyn-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+.dyn-grid{position:absolute;inset:-40px;background-image:radial-gradient(var(--grid-dot) 1.25px,transparent 1.25px);background-size:32px 32px;opacity:0.9;animation:gridDrift 34s linear infinite;will-change:transform}
+@keyframes gridDrift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(32px,32px,0)}}
+.dyn-orb{position:absolute;border-radius:50%;filter:blur(72px);will-change:transform,opacity}
+.orb-1{width:56vw;height:56vw;max-width:780px;max-height:780px;top:-18%;left:-12%;background:radial-gradient(circle at 40% 40%,var(--orb-1),transparent 68%);animation:orbFloat1 22s ease-in-out infinite alternate}
+.orb-2{width:46vw;height:46vw;max-width:620px;max-height:620px;bottom:-14%;right:-10%;background:radial-gradient(circle at 60% 60%,var(--orb-2),transparent 68%);animation:orbFloat2 26s ease-in-out infinite alternate}
+.orb-3{width:40vw;height:40vw;max-width:540px;max-height:540px;top:34%;right:18%;background:radial-gradient(circle,var(--orb-3),transparent 70%);animation:orbFloat3 30s ease-in-out infinite alternate}
+@keyframes orbFloat1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(7vw,8vh,0) scale(1.1)}100%{transform:translate3d(14vw,3vh,0) scale(0.95)}}
+@keyframes orbFloat2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-9vw,-6vh,0) scale(1.12)}100%{transform:translate3d(-4vw,-12vh,0) scale(0.94)}}
+@keyframes orbFloat3{0%{transform:translate3d(0,0,0) scale(0.92);opacity:0.75}50%{transform:translate3d(-8vw,7vh,0) scale(1.08);opacity:1}100%{transform:translate3d(5vw,-5vh,0) scale(0.98);opacity:0.8}}
+.dyn-swoosh{position:absolute;inset:0;width:100%;height:100%;opacity:0.85;animation:swooshDrift 28s ease-in-out infinite alternate;will-change:transform}
+@keyframes swooshDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,1.5%,0) scale(1.04)}}
+.page-layer{position:relative;z-index:1}
+
+/* ============ LOGO ============ */
+.logo-frame{display:inline-flex;align-items:center;justify-content:center;background:var(--logo-bg);border:1px solid var(--logo-border);border-radius:11px;padding:4px 9px;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,0.12)}
+.logo-frame img{height:32px;width:auto;object-fit:contain;filter:var(--logo-filter)}
+.logo-frame.side{padding:7px 10px;border-radius:12px;width:100%}
+.logo-frame.side img{height:auto;max-height:70px;width:100%;object-fit:contain}
+.logo-frame.rcpt{padding:8px 14px;border-radius:12px;margin:0 auto 10px;border:1px solid rgba(0,27,94,0.12)}
+.logo-frame.rcpt img{height:48px;width:auto;object-fit:contain}
+.logo-fallback{font-family:var(--font-d);font-weight:800;font-size:14px;color:#001b5e}
+
+/* ============ BOTÕES / CAMPOS / BADGES ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);
+  padding:10px 18px;border-radius:var(--r-s);font-weight:600;font-size:14px;min-height:40px;
+  white-space:nowrap;flex-shrink:0;text-decoration:none;
+  transition:transform .16s var(--ease-fast),background .16s,border-color .16s,box-shadow .16s;
+}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,0.22)}
+.btn:active{transform:translateY(0) scale(0.985)}
+.btn[disabled]{opacity:.45;pointer-events:none}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line2)}
-.btn.danger:hover{border-color:#c0392b;color:#c0392b}
-.btn.small{padding:7px 13px;font-size:13px}.btn.xl{padding:15px 26px;font-size:16px}.btn.icon{padding:9px}
-.chip{display:inline-flex;padding:6px 13px;border-radius:99px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
-.chip.active{background:var(--text);color:var(--bg);border-color:var(--text)}
-.badge{display:inline-flex;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
-.badge.b-paid{background:var(--text);color:var(--bg)}.badge.b-part{border:1px solid var(--text)}.badge.b-late{border:1px solid var(--text)}.badge.b-pend,.badge.b-fut{border:1px solid var(--line2);color:var(--muted)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.field>label{font-size:12.5px;font-weight:600;color:var(--muted)}
-.field input,.field select,.field textarea,.inp{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-s);padding:11px 13px;font-size:15px;width:100%}
-.fields2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:560px){.fields2{grid-template-columns:1fr}}
-.landing{min-height:100vh}body.appmode .landing{display:none}body:not(.appmode) .app{display:none}
-.wrap{width:min(1100px,92vw);margin:0 auto}
-.lnav{position:sticky;top:0;z-index:100;padding:16px 0;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
-.lnav .wrap{display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:700;font-size:19px}.brand .thin{font-weight:400;color:var(--muted)}
-.mark{width:34px;height:34px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
-.hero{padding:64px 0 48px}.hero h1{font-size:clamp(36px,5.5vw,68px);line-height:1.02;letter-spacing:-.03em;margin:16px 0 20px}
-.outline{color:transparent;-webkit-text-stroke:2px var(--text)}
-.lead{font-size:17px;color:var(--muted);max-width:52ch;margin-bottom:28px}.lead b{color:var(--text)}
-.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}.fine{font-size:12.5px;color:var(--muted)}
-.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-.sidebar{border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;background:var(--bg)}
-.snav{display:grid;gap:4px}.snav-btn{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--r-s);font-weight:600;font-size:14px;color:var(--muted);text-align:left}
-.snav-btn:hover{color:var(--text);background:var(--soft)}.snav-btn.active{background:var(--text);color:var(--bg)}
-.sfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px}.vtag{font-size:11px;color:var(--muted);padding:6px 12px 0}
-.main{padding:24px clamp(14px,3vw,40px) 100px;max-width:1200px}
+.btn.ghost:hover{background:var(--soft);border-color:var(--text)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line2)}
+.btn.danger:hover{border-color:var(--danger);background:var(--soft)}
+.btn.small{padding:6px 12px;font-size:13px;min-height:34px}
+.btn.xl{padding:14px 26px;font-size:15.5px;min-height:50px}
+.btn.icon{padding:8px;min-width:38px;min-height:38px}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:var(--r-xs);
+  border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:600;
+  color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0;min-height:34px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chip:hover{color:var(--text);border-color:var(--line2)}
+.chip.active{background:var(--active-bg);color:var(--active-text);border-color:var(--active-bg)}
+
+.theme-seg{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);flex-wrap:nowrap}
+.theme-seg button{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;min-height:32px;transition:background .16s,color .16s}
+.theme-seg button:hover{color:var(--text)}
+.theme-seg button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.16)}
+.swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(128,128,128,0.45)}
+.sw-dark{background:linear-gradient(135deg,#031233 50%,#ffb300 50%)}
+.sw-light{background:linear-gradient(135deg,#ffffff 50%,#0057c8 50%)}
+.sw-bw{background:linear-gradient(135deg,#000000 50%,#ffffff 50%)}
+
+.st-tag{display:inline-flex;align-items:center;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.st-paid{background:var(--status-paid-bg);color:var(--status-paid-fg)}
+.st-part{background:var(--status-part-bg);color:var(--status-part-fg)}
+.st-late{background:var(--status-late-bg);color:var(--status-late-fg);border:1px solid currentColor}
+.st-pend,.st-fut{background:var(--status-pend-bg);color:var(--status-pend-fg)}
+.st-ok{background:var(--ok-bg);color:var(--ok-fg)}
+.st-err{background:var(--err-bg);color:var(--err-fg)}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field>label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea,.inp{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-s);padding:10px 12px;font-size:14.5px;width:100%;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus,.inp:focus{outline:none;border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:88px}
+.field .hint{font-size:12px;color:var(--muted);line-height:1.45}
+.fields2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.fields3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+@media(max-width:600px){.fields2,.fields3{grid-template-columns:1fr}}
+
+/* ============ OFFLINE BAR ============ */
+#offlineBar{
+  position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:9200;background:var(--accent);color:var(--accent-text);
+  padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;
+  box-shadow:var(--shadow-sm);white-space:nowrap;
+}
+@media(min-width:1024px){#offlineBar{bottom:18px}}
+
+/* ============ LANDING ============ */
+.landing{min-height:100vh}
+body.appmode .landing{display:none}
+body:not(.appmode) .app{display:none}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.lnav{position:sticky;top:0;z-index:200;padding:14px 0;backdrop-filter:blur(16px);background:var(--surface-glass);border-bottom:1px solid var(--line)}
+.lnav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-d);font-weight:800;font-size:18px;letter-spacing:-0.02em;color:var(--text);text-decoration:none;white-space:nowrap;flex-shrink:0}
+.lnav-links{display:flex;align-items:center;gap:28px}
+.lnav-links a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap;flex-shrink:0;padding:4px 0;position:relative;transition:color .16s}
+.lnav-links a:hover{color:var(--text)}
+@media(max-width:860px){.lnav-links{display:none}}
+
+.hero{display:grid;grid-template-columns:1.06fr 0.94fr;gap:48px;align-items:center;padding:56px 0 42px}
+.hero h1{font-size:clamp(36px,5vw,60px);line-height:1.04;letter-spacing:-0.035em;margin-bottom:18px;max-width:14ch}
+.hero h1 .hl{color:var(--gold)}
+html[data-theme="bw"] .hero h1 .hl{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
+.lead{font-size:16.5px;color:var(--muted);max-width:50ch;line-height:1.65;margin-bottom:26px}
+.lead b{color:var(--text);font-weight:600}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin-bottom:22px}
+.hero-theme-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+
+/* Carousel */
+.slider-shell{border:1px solid var(--line2);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.slider-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.slider-title{font-family:var(--font-d);font-size:13.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slider-arrows{display:flex;gap:6px;flex-shrink:0}
+.arrow-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);display:grid;place-items:center;color:var(--text)}
+.arrow-btn:hover{border-color:var(--accent);background:var(--soft2)}
+.arrow-btn svg{width:16px;height:16px}
+.slider-viewport{overflow:hidden;width:100%;touch-action:pan-y}
+.slider-track{display:flex;transition:transform .62s var(--ease);will-change:transform}
+.slide{min-width:100%;padding:22px;display:flex;flex-direction:column;gap:16px}
+.slide-lead-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.slide-lead-row h3{font-size:18px}
+.slide-lead-row p{font-size:13px;color:var(--muted);margin-top:2px}
+.slide-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.skpi span{font-size:11.5px;color:var(--muted);display:block;margin-bottom:4px}
+.skpi b{font-family:var(--font-d);font-size:15px;font-variant-numeric:tabular-nums}
+.mock-chart-box{display:flex;align-items:center;gap:18px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.mock-ring{position:relative;width:98px;height:98px;flex-shrink:0}
+.mock-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mock-ring .trk{fill:none;stroke:var(--soft2);stroke-width:10}
+.mock-ring .fg{fill:none;stroke:var(--c1);stroke-width:10;stroke-linecap:round}
+.mock-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mock-ring-center b{font-family:var(--font-d);font-size:20px;line-height:1}
+.mock-ring-center span{font-size:10px;color:var(--muted);margin-top:3px}
+.mock-list{display:grid;gap:8px}
+.mock-item{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.mock-item .av{width:34px;height:34px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-family:var(--font-d);font-weight:700;font-size:12px;border:1px solid var(--line)}
+.mock-item-main{flex:1;min-width:0}
+.mock-item-main b{display:block;font-size:13.5px}
+.mock-item-main span{font-size:12px;color:var(--muted)}
+.mock-item-val{font-family:var(--font-d);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.mock-rcpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.mock-rcpt-grid{grid-template-columns:1fr}}
+.mock-paper{background:#fff;color:#001b5e;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:7px;font-size:12px}
+html[data-theme="bw"] .mock-paper{color:#000}
+.mock-paper-h{display:flex;justify-content:space-between;border-bottom:1.5px solid currentColor;padding-bottom:6px}
+.mock-paper-line{display:flex;justify-content:space-between}
+.mock-paper-line span{color:#5a6782}
+.mock-paper-total{margin-top:auto;padding:8px 10px;border:1.5px solid currentColor;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+.mock-wa{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12.5px;display:flex;flex-direction:column;gap:8px}
+.mock-wa p{color:var(--muted);line-height:1.5}.mock-wa p b{color:var(--text)}
+.slider-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg2)}
+.slider-dots{display:flex;gap:8px}
+.sdot{height:6px;width:20px;border-radius:99px;background:var(--line2);transition:width .28s var(--ease),background .25s}
+.sdot.active{width:38px;background:var(--accent)}
+.slider-count{font-family:var(--font-m);font-size:12px;color:var(--muted)}
+@media(max-width:980px){.hero{grid-template-columns:1fr;padding:34px 0;gap:30px}.hero h1{max-width:18ch}}
+
+.marquee-band{overflow:hidden;border-block:1px solid var(--line);padding:13px 0;background:var(--surface-glass)}
+.marquee-track{display:flex;width:max-content;animation:marqueeMove 34s linear infinite}
+.marquee-track>div{display:flex;align-items:center;gap:36px;padding-right:36px;font-family:var(--font-d);font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.marquee-track b{color:var(--text)}.marquee-track .sep{color:var(--gold)}
+@keyframes marqueeMove{to{transform:translateX(-50%)}}
+
+.lsec{padding:58px 0}
+.lsec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.lsec-h h2{font-size:clamp(26px,3.5vw,38px)}.lsec-h p{color:var(--muted);max-width:46ch}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat-card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:22px}
+.feat-card h3{font-size:16.5px;margin-bottom:7px}.feat-card p{font-size:14px;color:var(--muted);line-height:1.6}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr}}
+
+.theme-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.theme-cards{grid-template-columns:1fr}}
+.tcard{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,transform .2s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.tcard.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tcard-preview{height:64px;border-radius:10px;padding:10px;display:flex;align-items:flex-end;justify-content:space-between;border:1px solid rgba(128,128,128,0.22)}
+.tp-dark{background:linear-gradient(135deg,#030c26 0%,#001b5e 60%,#0a66e0 100%)}
+.tp-light{background:linear-gradient(135deg,#ffffff 0%,#eaf0fa 65%,#dbe7fc 100%)}
+.tp-bw{background:linear-gradient(135deg,#000000 0%,#1a1a1a 60%,#333333 100%)}
+.tp-bar{height:9px;border-radius:99px;width:46%}.tp-btn{height:20px;width:50px;border-radius:6px}
+.tcard h3{font-size:15.5px}.tcard p{font-size:13px;color:var(--muted)}
+.tcard-foot{font-size:12px;font-weight:600;color:var(--gold);margin-top:auto}
+
+.lcta{border:1px solid var(--line2);border-radius:20px;background:var(--surface);padding:44px 28px;text-align:center;margin:20px 0 48px}
+.lcta h2{font-size:clamp(24px,3.6vw,36px);margin-bottom:10px}.lcta p{color:var(--muted);max-width:52ch;margin:0 auto 22px}
+.lfoot{border-top:1px solid var(--line);padding:26px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+
+[data-reveal]{transition:transform .6s var(--ease),opacity .55s var(--ease)}
+[data-reveal="pre"]{opacity:0;transform:translate3d(0,22px,0)}
+[data-reveal="in"]{opacity:1;transform:translate3d(0,0,0)}
+
+/* ============ APP WORKSPACE ============ */
+.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+.sidebar{border-right:1px solid var(--line);background:var(--surface-glass);backdrop-filter:blur(16px);padding:18px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;z-index:100;overflow-y:auto}
+.school-chip{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg2)}
+.school-chip span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.school-chip b{display:block;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav{display:grid;gap:3px}
+.snav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-s);font-weight:600;font-size:14px;color:var(--muted);text-align:left;min-height:40px;white-space:nowrap;transition:background .15s,color .15s}
+.snav-btn svg{width:17px;height:17px;flex-shrink:0}
+.snav-btn:hover{color:var(--text);background:var(--soft)}
+.snav-btn.active{background:var(--active-bg);color:var(--active-text)}
+.sfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.sfoot .theme-seg{width:100%}.sfoot .theme-seg button{flex:1;justify-content:center;padding:5px 4px;font-size:11px;gap:4px}
+.cloud-mini{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg2);display:flex;align-items:center;gap:9px;font-size:12.5px}
+.cloud-mini-av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--surface2);display:grid;place-items:center;font-weight:700;font-size:11px;flex-shrink:0;border:1px solid var(--line2)}
+.cloud-mini-info{flex:1;min-width:0}
+.cloud-mini-info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cloud-mini-info span{display:block;font-size:11px;color:var(--muted)}
+
+.main{padding:26px clamp(16px,3vw,40px) 104px;width:100%;max-width:1300px;overflow-x:hidden}
+@keyframes viewSlideRight{from{opacity:0;transform:translate3d(26px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes viewSlideLeft{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes viewSlideUp{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.anim-right{animation:viewSlideRight .36s var(--ease) both}
+.anim-left{animation:viewSlideLeft .36s var(--ease) both}
+.anim-up{animation:viewSlideUp .32s var(--ease) both}
+
 .bottomnav{display:none}
-@media(max-width:1023px){.app{grid-template-columns:1fr}.sidebar{display:none}.bottomnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;z-index:500;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}.bn-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 2px}.bn-btn.active{color:var(--text)}.main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
-.vhead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}.vhead h2{font-size:clamp(22px,3vw,30px)}.vhead-r{display:flex;gap:10px;flex-wrap:wrap}
-.mnav{display:flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:var(--r-s);padding:3px}.mlabel{font-family:var(--font-d);font-weight:700;font-size:14px;min-width:120px;text-align:center}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.filters .inp{width:auto;min-width:140px;padding:9px 12px;font-size:14px}
-.sumchip{margin-left:auto;border:1px dashed var(--line2);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--muted)}.sumchip b{color:var(--text);font-family:var(--font-d)}
-.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:18px}.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}.card-h h3{font-size:15px}
-.grid{display:grid;gap:14px;margin-bottom:14px}.g-stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.g-duo{grid-template-columns:1.4fr 1fr}@media(max-width:900px){.g-duo{grid-template-columns:1fr}}
-.stat{display:flex;flex-direction:column;gap:4px}.stat .num{font-size:clamp(22px,2.4vw,30px)}.stat .sub{font-size:12px;color:var(--muted)}
-.list{padding:4px}.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;flex-wrap:wrap}.lrow:hover{background:var(--soft)}.lrow+.lrow{border-top:1px solid var(--line)}
-.avatar{width:38px;height:38px;border-radius:11px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--font-d);font-weight:700;font-size:12px;flex:none}
-.lrow-main{flex:1;min-width:140px}.lrow-main b{display:block;font-size:14px}.lrow-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.lrow-val{font-family:var(--font-d);font-weight:700;font-size:14px;text-align:right}.lrow-val small{display:block;font-size:11px;color:var(--muted);font-weight:500}
-.lrow-act{display:flex;gap:6px;flex-wrap:wrap}
-.empty{border:1.5px dashed var(--line2);border-radius:var(--r);padding:40px 20px;text-align:center;color:var(--muted)}.empty b{display:block;font-size:15px;color:var(--text);margin-bottom:4px}.empty .btn{margin-top:14px}
-.modal{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(8px)}
-.mcard{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow)}
-.mhead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}.mhead h3{font-size:18px}.mbody{padding:16px 20px}.mfoot{display:flex;gap:10px;justify-content:flex-end;padding:0 20px 18px;flex-wrap:wrap}
-.xbtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-#toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9600;display:flex;flex-direction:column;gap:8px;align-items:center}
-.toast{background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow)}.toast.err{background:#8a1c1c;color:#fff}
-.rpaper{background:#fff;color:#141414;border-radius:12px;padding:22px}.rp-head{text-align:center;border-bottom:2px solid #141414;padding-bottom:12px;margin-bottom:12px}.rp-school{font-family:var(--font-d);font-weight:700;font-size:18px}.rp-title{display:inline-block;margin-top:8px;background:#141414;color:#fff;font-size:12px;letter-spacing:.12em;padding:4px 12px;border-radius:99px;font-weight:700}
-.rp-rows{display:grid;gap:8px;margin-bottom:14px}.rp-rows>div{display:flex;justify-content:space-between;font-size:13px}.rp-rows dt{color:#777}.rp-rows dd{font-weight:600}
-.rp-total{display:flex;justify-content:space-between;align-items:center;border:2px solid #141414;border-radius:10px;padding:10px 14px}.rp-total b{font-family:var(--font-d);font-size:22px}
-#printArea{display:none}@media print{@page{size:A5;margin:10mm}body>*{display:none!important}#printArea{display:block!important}}
-.school-chip{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:600;color:var(--muted)}.school-chip b{color:var(--text)}
-.pilltag{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:16px}
-.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:40px 0}@media(max-width:800px){.strip{grid-template-columns:1fr}}.step{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:var(--surface)}.step .n{font-family:var(--font-d);font-size:28px;-webkit-text-stroke:1.5px var(--text);color:transparent;margin-bottom:8px}.step h3{font-size:16px;margin-bottom:4px}.step p{font-size:13px;color:var(--muted)}
-.lfoot{padding:28px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-.proofbox{border:1.5px dashed var(--line2);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer}.thumb{width:80px;height:80px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}.thumb img{width:100%;height:100%;object-fit:cover}
+.mobile-appbar{display:none}
+@media(max-width:1023px){
+  .app{grid-template-columns:1fr}.sidebar{display:none}
+  .main{padding-top:16px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .mobile-appbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .mobile-appbar .logo-frame img{height:26px}
+  .bottomnav{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    position:fixed;bottom:0;left:0;right:0;z-index:500;
+    background:var(--surface-glass);backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+    max-height:68px;
+  }
+  .bn-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);padding:5px 2px;border-radius:8px;min-height:44px;white-space:nowrap}
+  .bn-btn svg{width:18px;height:18px}
+  .bn-btn.active{color:var(--text);background:var(--soft)}
+}
+
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.vhead h2{font-size:clamp(22px,2.8vw,30px)}
+.vhead-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mnav{display:flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:var(--r-s);padding:2px;background:var(--surface)}
+.mlabel{font-family:var(--font-d);font-weight:700;font-size:13.5px;min-width:128px;text-align:center;padding:0 6px;white-space:nowrap}
+.filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filters .inp{width:auto;min-width:145px;padding:8px 11px;font-size:13.5px;background:var(--surface)}
+.filters .inp[type="search"]{min-width:210px;flex:1;max-width:320px}
+.sum-text{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.sum-text b{color:var(--text);font-family:var(--font-d);font-variant-numeric:tabular-nums}
+
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:18px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h h3{font-size:16px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g-stats{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.g-stats{grid-template-columns:1fr}}
+.g-duo{grid-template-columns:1.45fr 1fr}
+.g-duo-eq{grid-template-columns:1fr 1fr}
+@media(max-width:920px){.g-duo,.g-duo-eq{grid-template-columns:1fr}}
+
+.stat{display:flex;flex-direction:column;gap:5px;animation:viewSlideUp .38s var(--ease) both}
+.stat.stat-ring{flex-direction:row;align-items:center;gap:14px}
+.stat .num{font-size:clamp(20px,2.1vw,26px);line-height:1.15}
+.stat .sub{font-size:12px;color:var(--muted)}
+.ring-sm{position:relative;width:66px;height:66px;flex-shrink:0}
+.ring-sm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-sm .trk{fill:none;stroke:var(--soft2);stroke-width:8}
+.ring-sm .fg{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .85s var(--ease)}
+.ring-sm b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-d);font-size:14px;font-variant-numeric:tabular-nums}
+
+.barchart svg{width:100%;height:auto}
+.barchart .grid-l{stroke:var(--line);stroke-dasharray:3 4}
+.barchart text{fill:var(--muted);font-size:10.5px;font-family:var(--font-b);font-weight:600}
+.barchart .b-prev{fill:var(--c3);opacity:0.45}.barchart .b-pay{fill:var(--c1)}
+.barchart rect{transform-box:fill-box;transform-origin:center bottom;animation:barGrow .65s var(--ease) both}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.ldot{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+
+.donutwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.dc{position:relative;width:128px;height:128px;flex-shrink:0}
+.dc svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dc-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dc-mid b{font-family:var(--font-d);font-size:16px}.dc-mid span{font-size:10.5px;color:var(--muted)}
+.dlegend{display:grid;gap:8px;flex:1;min-width:150px}
+.drow{display:flex;align-items:center;gap:8px;font-size:13px}
+.drow .dlbl{flex:1;color:var(--muted)}.drow b{font-family:var(--font-d);font-variant-numeric:tabular-nums}
+
+.prow{margin-bottom:12px}.prow:last-child{margin-bottom:0}
+.prow-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.prow-h b{font-size:13px}.prow-h span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress{height:7px;border-radius:99px;background:var(--soft2);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width .75s var(--ease)}
+
+.list{padding:4px 0}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;flex-wrap:wrap;transition:background .14s}
+.lrow:hover{background:var(--soft)}
+.lrow+.lrow{border-top:1px solid var(--line)}
+.avatar{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--font-d);font-weight:700;font-size:12px;flex-shrink:0}
+.lrow-main{flex:1;min-width:160px}
+.lrow-main b{display:block;font-size:14px;font-weight:600}
+.lrow-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.lrow-val{font-family:var(--font-d);font-weight:700;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lrow-val small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.lrow-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tabs-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding:4px;border-radius:11px;background:var(--bg2);border:1px solid var(--line);width:fit-content}
+.tabs-bar button{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs-bar button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.14)}
+
+.empty{border:1.5px dashed var(--line2);border-radius:var(--r);padding:34px 18px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-size:15px;color:var(--text);margin-bottom:4px}
+.empty .btn{margin-top:12px}
+
+/* Statement table inside Student Ficha */
+.stmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(max-width:560px){.stmt-grid{grid-template-columns:repeat(2,1fr)}}
+.stmt-cell{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg2);display:flex;flex-direction:column;gap:4px}
+.stmt-cell-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.stmt-cell b{font-size:13px;font-family:var(--font-d)}
+.stmt-cell .val{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Breakdown box in Dar Baixa modal */
+.fee-box{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:12px 14px;margin-bottom:14px;display:grid;gap:6px;font-size:13px}
+.fee-box>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fee-box span{color:var(--muted)}
+.fee-box b{font-family:var(--font-d);font-variant-numeric:tabular-nums}
+.fee-box .fee-total{border-top:1px solid var(--line);padding-top:7px;margin-top:2px;font-size:14.5px}
+
+/* Modals */
+.modal{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,6,20,0.64);backdrop-filter:blur(8px);animation:modalFade .2s ease both}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+.mcard{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:18px;box-shadow:var(--shadow);animation:modalSlide .3s var(--ease) both}
+.mcard.wide{width:min(720px,100%)}
+@keyframes modalSlide{from{opacity:0;transform:translate3d(0,26px,0) scale(0.98)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@media(max-width:600px){.modal{padding:0;align-items:flex-end}.mcard,.mcard.wide{width:100%;border-radius:20px 20px 0 0;max-height:94vh}}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.mhead h3{font-size:17.5px}
+.mbody{padding:16px 20px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:0 20px 18px;flex-wrap:wrap}
+.xbtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line2);display:grid;place-items:center;font-size:18px;color:var(--text)}
+.xbtn:hover{background:var(--soft2);border-color:var(--text)}
+
+.rpaper{background:#fff;color:#001b5e;border-radius:14px;padding:22px;border:1px solid rgba(0,27,94,0.12)}
+html[data-theme="bw"] .rpaper{color:#000;border-color:#d4d4d4}
+.rp-head{text-align:center;border-bottom:2px solid currentColor;padding-bottom:12px;margin-bottom:14px}
+.rp-school{font-family:var(--font-d);font-weight:800;font-size:18px}
+.rp-slogan{font-size:11.5px;color:#526487;margin-top:2px}
+.rp-title{display:inline-block;margin-top:10px;background:#001b5e;color:#ffb300;font-family:var(--font-d);font-size:11.5px;letter-spacing:0.08em;padding:4px 12px;border-radius:6px;font-weight:700}
+html[data-theme="bw"] .rp-title{background:#000;color:#fff}
+.rp-rows{display:grid;gap:7px;margin-bottom:14px}
+.rp-rows>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.rp-rows dt{color:#5d6c87}.rp-rows dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rp-total{display:flex;justify-content:space-between;align-items:center;border:2px solid currentColor;border-radius:10px;padding:10px 14px}
+.rp-total span{font-size:12px;font-weight:700;color:#5d6c87}.rp-total b{font-family:var(--font-d);font-size:21px;font-variant-numeric:tabular-nums}
+.rp-foot{text-align:center;font-size:11px;color:#6c7b96;border-top:1px dashed #c7d2e6;padding-top:10px;margin-top:12px}
+.rp-proof-preview{margin-top:12px;text-align:center}
+.rp-proof-preview img{max-height:130px;margin:6px auto 0;border-radius:8px;border:1px solid #d7e0ef}
+
+.proofbox{border:1.5px dashed var(--line2);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:13px;cursor:pointer}
+.proofbox:hover{border-color:var(--accent);background:var(--soft)}
+.thumb-row{display:flex;align-items:center;gap:12px;margin-top:8px}
+.thumb{width:72px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line2);flex-shrink:0}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.logo-upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+
+#toasts{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9600;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:92vw}
+.toast{background:var(--text);color:var(--bg);padding:11px 16px;border-radius:10px;font-weight:600;font-size:13.5px;box-shadow:var(--shadow-sm);animation:viewSlideUp .22s var(--ease) both;transition:opacity .25s ease}
+.toast.err{background:#991b27;color:#fff}
+html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #000}
+#tooltip{position:fixed;z-index:9500;pointer-events:none;background:var(--text);color:var(--bg);font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;white-space:pre-line;line-height:1.45;box-shadow:var(--shadow-sm)}
+#tooltip.on{opacity:1;transform:translateY(0)}
+
+#printArea{display:none}
+@media print{
+  @page{size:A5 portrait;margin:10mm}
+  body>*{display:none!important}
+  #printArea{display:block!important}
+  #printArea .rpaper{box-shadow:none;border-radius:0;margin:0 auto;max-width:120mm}
+}
+@media(prefers-reduced-motion:reduce){
+  .dyn-grid,.dyn-orb,.dyn-swoosh,.marquee-track{animation:none!important}
+  *,*::before,*::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important}
+}
 </style>
 </head>
 <body>
-<div id="toasts"></div>
-<section class="landing">
-<header class="lnav"><div class="wrap">
-<div class="brand"><span class="mark">PZ</span>Propina<span class="thin">Zap</span></div>
-<div style="display:flex;gap:10px">
-<button class="btn ghost small" data-act="theme">Tema</button>
-<button class="btn small" data-act="enter">Entrar no sistema</button>
-</div></div></header>
-<div class="hero wrap">
-<div class="pilltag">✦ Novo — creches, colégios e centros de formação 🇦🇤</div>
-<h1>Quem deve propina, você sabe em <span class="outline">10 segundos.</span></h1>
-<p class="lead">O <b>PropinaZap</b> mostra o previsto, o pago e o atraso num só ecrã. Emita recibos na hora e cobre por WhatsApp com um clique.</p>
-<div class="cta-row">
-<button class="btn xl" data-act="enter">Entrar no sistema</button>
-<button class="btn xl ghost" data-act="demo">Ver demonstração</button>
+
+<div class="dyn-bg" aria-hidden="true">
+  <div class="dyn-grid"></div>
+  <div class="dyn-orb orb-1"></div>
+  <div class="dyn-orb orb-2"></div>
+  <div class="dyn-orb orb-3"></div>
+  <svg class="dyn-swoosh" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+    <path d="M-120 760C240 620 560 880 960 660C1180 540 1340 520 1560 440" stroke="var(--swoosh-1)" stroke-width="2.5"/>
+    <path d="M-80 260C260 120 620 340 1020 160C1220 70 1390 120 1560 80" stroke="var(--swoosh-2)" stroke-width="2"/>
+  </svg>
 </div>
-<div class="fine">Grátis para testar · Dados ficam no aparelho</div>
-</div>
-<div class="strip wrap">
-<div class="step"><div class="n">01</div><h3>Registe os alunos</h3><p>Nome, turma, encarregado, WhatsApp e propina em Kz.</p></div>
-<div class="step"><div class="n">02</div><h3>Dê baixa quando pagarem</h3><p>Dinheiro, TPA, Multicaixa Express ou transferência.</p></div>
-<div class="step"><div class="n">03</div><h3>Recibo e cobrança</h3><p>PDF e WhatsApp com mensagem pronta.</p></div>
-</div>
-<footer class="lfoot wrap">
-<div class="brand"><span class="mark">PZ</span>Propina<span class="thin">Zap</span></div>
-<div>Feito em Ndalatando 🇦🇤 · © 2026</div>
-</footer>
+
+<div id="offlineBar" class="hidden">Modo offline — a usar dados guardados</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tooltip" aria-hidden="true"></div>
+
+<div class="page-layer">
+<!-- ================= LANDING ================= -->
+<section class="landing" id="view-landing">
+  <header class="lnav">
+    <div class="wrap">
+      <a href="#topo" class="brand" data-act="scroll-top">
+        <span class="logo-frame">
+          <img src="/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png" alt="Gestão de Propinas" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+          <span class="logo-fallback" style="display:none">GP</span>
+        </span>
+        <span>Gestão de Propinas</span>
+      </a>
+      <nav class="lnav-links" aria-label="Navegação principal">
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#temas">Temas</a>
+      </nav>
+      <button class="btn small" data-act="enter">Entrar no sistema</button>
+    </div>
+  </header>
+
+  <main id="topo">
+    <div class="hero wrap">
+      <div>
+        <span class="kicker">Educação em Primeiro Lugar</span>
+        <h1>Quem deve propina, você sabe em <span class="hl">10 segundos.</span></h1>
+        <p class="lead">O <b>Gestão de Propinas</b> reúne painel, multas, descontos, extrato anual, livro de caixa, fila de cobrança WhatsApp, relatórios PDF e sincronização na nuvem numa app instalável.</p>
+        <div class="cta-row">
+          <button class="btn xl" data-act="enter">Entrar no sistema</button>
+          <button class="btn xl ghost" data-act="demo">Ver demonstração</button>
+          <button class="btn xl ghost hidden" data-act="pwa-install" data-pwa-btn>Instalar App</button>
+        </div>
+        <div class="hero-meta">
+          <span>Sincronização Google e modo offline</span>
+          <span aria-hidden="true">·</span>
+          <span>Perfis: Direção, Secretaria e Tesouraria</span>
+        </div>
+        <div class="hero-theme-row">
+          <span class="sublabel">Tema:</span>
+          <div class="theme-seg" role="group" aria-label="Escolher tema">
+            <button type="button" data-set-theme="dark"><span class="swatch sw-dark"></span>Azul Escuro</button>
+            <button type="button" data-set-theme="light"><span class="swatch sw-light"></span>Azul Claro</button>
+            <button type="button" data-set-theme="bw"><span class="swatch sw-bw"></span>Preto e Branco</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="slider-shell" id="heroSlider" aria-label="Pré-visualização do sistema">
+        <div class="slider-head">
+          <span class="slider-title" id="slideTitle">01. Painel, Multas e Gráficos</span>
+          <div class="slider-arrows">
+            <button type="button" class="arrow-btn" id="slidePrev" aria-label="Slide anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="arrow-btn" id="slideNext" aria-label="Próximo slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+        </div>
+        <div class="slider-viewport" id="sliderViewport">
+          <div class="slider-track" id="sliderTrack">
+            <div class="slide">
+              <div class="slide-lead-row">
+                <div><h3>Visão completa do mês</h3><p>Propinas, descontos, multas e caixa num ecrã</p></div>
+                <span class="st-tag st-paid">Em dia · 68%</span>
+              </div>
+              <div class="slide-kpi-row">
+                <div class="skpi"><span>Previsto</span><b>290.000 Kz</b></div>
+                <div class="skpi"><span>Recebido</span><b>197.000 Kz</b></div>
+                <div class="skpi"><span>Saldo caixa</span><b>142.000 Kz</b></div>
+              </div>
+              <div class="mock-chart-box">
+                <div class="mock-ring">
+                  <svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="48"/><circle class="fg" cx="60" cy="60" r="48" stroke-dasharray="301.59" stroke-dashoffset="96.5"/></svg>
+                  <div class="mock-ring-center"><b>68%</b><span>Cobrado</span></div>
+                </div>
+                <svg viewBox="0 0 260 100" style="flex:1;min-width:0">
+                  <g><rect x="12" y="26" width="14" height="60" rx="3" fill="var(--c3)" opacity="0.45"/><rect x="29" y="36" width="14" height="50" rx="3" fill="var(--c1)"/></g>
+                  <g><rect x="64" y="22" width="14" height="64" rx="3" fill="var(--c3)" opacity="0.45"/><rect x="81" y="28" width="14" height="58" rx="3" fill="var(--c1)"/></g>
+                  <g><rect x="116" y="18" width="14" height="68" rx="3" fill="var(--c3)" opacity="0.45"/><rect x="133" y="25" width="14" height="61" rx="3" fill="var(--c2)"/></g>
+                  <g><rect x="168" y="18" width="14" height="68" rx="3" fill="var(--c3)" opacity="0.45"/><rect x="185" y="34" width="14" height="52" rx="3" fill="var(--c1)"/></g>
+                  <g><rect x="220" y="18" width="14" height="68" rx="3" fill="var(--c3)" opacity="0.45"/><rect x="237" y="40" width="14" height="46" rx="3" fill="var(--c1)"/></g>
+                </svg>
+              </div>
+            </div>
+            <div class="slide">
+              <div class="slide-lead-row">
+                <div><h3>Ficha anual e descontos</h3><p>Bolsas, isenções e declaração de quitação PDF</p></div>
+                <span class="sublabel tabular">Jan–Dez</span>
+              </div>
+              <div class="mock-list">
+                <div class="mock-item"><div class="av">AK</div><div class="mock-item-main"><b>Ana Beatriz Kiala</b><span>Bolsa mérito · 20% desconto</span></div><span class="st-tag st-paid">Pago</span><div class="mock-item-val">20.000 Kz</div></div>
+                <div class="mock-item"><div class="av">SB</div><div class="mock-item-main"><b>Sofia Bento</b><span>1.ª Classe · Parcial</span></div><span class="st-tag st-part">Parcial</span><div class="mock-item-val">10.000 Kz</div></div>
+                <div class="mock-item"><div class="av">DK</div><div class="mock-item-main"><b>Dinis Kiluanje</b><span>Multa por atraso +5%</span></div><span class="st-tag st-late">Atrasado</span><div class="mock-item-val">21.000 Kz</div></div>
+              </div>
+            </div>
+            <div class="slide">
+              <div class="slide-lead-row">
+                <div><h3>Fila WhatsApp e relatórios PDF</h3><p>Cobrança em sequência com histórico gravado</p></div>
+                <span class="sublabel mono">R-2026-0142</span>
+              </div>
+              <div class="mock-rcpt-grid">
+                <div class="mock-paper">
+                  <div class="mock-paper-h"><b>RELATÓRIO MENSAL</b><span>A4 PDF</span></div>
+                  <div class="mock-paper-line"><span>Propinas</span><b>197.000 Kz</b></div>
+                  <div class="mock-paper-line"><span>Outras taxas</span><b>45.000 Kz</b></div>
+                  <div class="mock-paper-line"><span>Despesas</span><b>100.000 Kz</b></div>
+                  <div class="mock-paper-total"><span>Saldo</span><b>142.000 Kz</b></div>
+                </div>
+                <div class="mock-wa">
+                  <div class="kicker" style="margin:0">Fila 1 / 5</div>
+                  <p>Bom dia, Sr(a). <b>Alberto Kiluanje</b>! Lembramos que a propina de <b>Dinis Kiluanje</b> no valor de <b>21.000 Kz</b> está pendente.</p>
+                  <p>Cobrança registada automaticamente no histórico.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slider-foot">
+          <div class="slider-dots" role="tablist">
+            <button type="button" class="sdot active" data-slide="0" role="tab" aria-selected="true"></button>
+            <button type="button" class="sdot" data-slide="1" role="tab" aria-selected="false"></button>
+            <button type="button" class="sdot" data-slide="2" role="tab" aria-selected="false"></button>
+          </div>
+          <span class="slider-count" id="slideCount">1 / 3</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <div><b>Gestão de Propinas</b><span class="sep">·</span><span>Nuvem com Google Login</span><span class="sep">·</span><b>Direção, Secretaria e Tesouraria</b><span class="sep">·</span><span>Multas, Descontos e Bolsas</span><span class="sep">·</span><b>Livro de Caixa e Outras Taxas</b><span class="sep">·</span><span>Fila WhatsApp e Relatórios PDF</span><span class="sep">·</span><b>PWA Offline Instalável</b><span class="sep">·</span></div>
+        <div><b>Gestão de Propinas</b><span class="sep">·</span><span>Nuvem com Google Login</span><span class="sep">·</span><b>Direção, Secretaria e Tesouraria</b><span class="sep">·</span><span>Multas, Descontos e Bolsas</span><span class="sep">·</span><b>Livro de Caixa e Outras Taxas</b><span class="sep">·</span><span>Fila WhatsApp e Relatórios PDF</span><span class="sep">·</span><b>PWA Offline Instalável</b><span class="sep">·</span></div>
+      </div>
+    </div>
+
+    <section class="lsec wrap" id="funcionalidades">
+      <div class="lsec-h" data-reveal="in">
+        <div><span class="kicker">Suite completa</span><h2>Tudo o que uma escola precisa.</h2></div>
+        <p>Funciona online com sincronização na nuvem ou offline como app instalada no telemóvel.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card" data-reveal="in"><h3>Nuvem e perfis de acesso</h3><p>Login com Google, sincronização Firestore entre dispositivos e funções de Direção, Secretaria e Tesouraria.</p></div>
+        <div class="feat-card" data-reveal="in"><h3>Fila WhatsApp e histórico</h3><p>Percorra os pendentes um a um, envie lembretes com o valor atualizado e veja quem já foi cobrado no mês.</p></div>
+        <div class="feat-card" data-reveal="in"><h3>Ficha e extrato anual</h3><p>Consulte os 12 meses de cada aluno num instante e emita declarações de quitação ou extratos em PDF.</p></div>
+        <div class="feat-card" data-reveal="in"><h3>Multas, descontos e bolsas</h3><p>Configure multa automática após o vencimento e aplique desconto em %, valor fixo ou isenção por aluno.</p></div>
+        <div class="feat-card" data-reveal="in"><h3>Livro de caixa completo</h3><p>Registe matrículas, uniformes, transporte e despesas da escola para acompanhar o saldo real mensal.</p></div>
+        <div class="feat-card" data-reveal="in"><h3>Relatórios PDF e PWA</h3><p>Exporte relatórios mensais executivos em PDF e instale a aplicação no ecrã inicial do telemóvel.</p></div>
+      </div>
+    </section>
+
+    <section class="lsec wrap" id="temas">
+      <div class="lsec-h" data-reveal="in">
+        <div><span class="kicker">Temas visuais</span><h2>Escolha a aparência do sistema.</h2></div>
+      </div>
+      <div class="theme-cards">
+        <button type="button" class="tcard" data-set-theme="dark"><div class="tcard-preview tp-dark"><span class="tp-bar" style="background:rgba(255,255,255,0.85)"></span><span class="tp-btn" style="background:#ffb300"></span></div><h3>Azul &amp; Dourado (Escuro)</h3><p>Cores fiéis ao logótipo sobre azul-marinho.</p><span class="tcard-foot" data-theme-label="dark">Selecionar</span></button>
+        <button type="button" class="tcard" data-set-theme="light"><div class="tcard-preview tp-light"><span class="tp-bar" style="background:#001b5e"></span><span class="tp-btn" style="background:#0057c8"></span></div><h3>Azul &amp; Dourado (Claro)</h3><p>Fundo branco com azul royal e âmbar.</p><span class="tcard-foot" data-theme-label="light">Selecionar</span></button>
+        <button type="button" class="tcard" data-set-theme="bw"><div class="tcard-preview tp-bw"><span class="tp-bar" style="background:#fff"></span><span class="tp-btn" style="background:#e5e5e5"></span></div><h3>Preto e Branco</h3><p>Monocromático puro de alto contraste.</p><span class="tcard-foot" data-theme-label="bw">Selecionar</span></button>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="lcta" data-reveal="in">
+        <h2>Pronto para gerir a sua escola sem papelada?</h2>
+        <p>Use localmente agora mesmo ou entre com Google para sincronizar todos os dispositivos da equipa.</p>
+        <div class="cta-row" style="justify-content:center;margin-bottom:0">
+          <button class="btn xl" data-act="enter">Entrar no sistema</button>
+          <button class="btn xl ghost" data-act="demo">Carregar demonstração</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="lfoot wrap">
+    <div class="brand">
+      <span class="logo-frame"><img src="/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png" alt="Gestão de Propinas" referrerpolicy="no-referrer"></span>
+      <span>Gestão de Propinas</span>
+    </div>
+    <div>Educação em Primeiro Lugar · Ndalatando, Angola · © 2026</div>
+  </footer>
 </section>
+
+<!-- ================= APP WORKSPACE ================= -->
 <div class="app" id="app">
-<aside class="sidebar">
-<div class="brand" style="font-size:15px"><span class="mark">PZ</span>Propina<span class="thin">Zap</span></div>
-<div class="school-chip"><b id="schoolChipName">A Minha Escola</b></div>
-<nav class="snav">
-<button class="snav-btn" data-nav="painel">📊 Painel</button>
-<button class="snav-btn" data-nav="alunos">👥 Alunos</button>
-<button class="snav-btn" data-nav="pagamentos">🧾 Pagamentos</button>
-<button class="snav-btn" data-nav="definicoes">⚙️ Definições</button>
-</nav>
-<div class="sfoot">
-<button class="snav-btn" data-act="theme">Alternar tema</button>
-<button class="snav-btn" data-act="landing">Voltar ao site</button>
-<div class="vtag">PropinaZap v1 · Ndalatando</div>
+  <aside class="sidebar">
+    <div class="logo-frame side">
+      <img src="/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png" alt="Gestão de Propinas" referrerpolicy="no-referrer">
+    </div>
+    <div class="school-chip">
+      <span id="sidebarRoleLabel">Modo local</span>
+      <b id="schoolChipName">A Minha Escola</b>
+    </div>
+    <nav class="snav" aria-label="Menu principal">
+      <button type="button" class="snav-btn" data-nav="painel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Painel
+      </button>
+      <button type="button" class="snav-btn" data-nav="alunos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+        Alunos
+      </button>
+      <button type="button" class="snav-btn" data-nav="pagamentos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        Pagamentos
+      </button>
+      <button type="button" class="snav-btn" data-nav="caixa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        Caixa
+      </button>
+      <button type="button" class="snav-btn" data-nav="definicoes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74-.02-1.25.4-1.51 1Z"/></svg>
+        Definições
+      </button>
+    </nav>
+    <div class="sfoot">
+      <div id="sidebarCloudSlot"></div>
+      <button type="button" class="btn small ghost hidden" data-act="pwa-install" data-pwa-btn style="width:100%">Instalar App</button>
+      <div class="theme-seg" role="group" aria-label="Alternar tema">
+        <button type="button" data-set-theme="dark"><span class="swatch sw-dark"></span>Esc.</button>
+        <button type="button" data-set-theme="light"><span class="swatch sw-light"></span>Cla.</button>
+        <button type="button" data-set-theme="bw"><span class="swatch sw-bw"></span>P&amp;B</button>
+      </div>
+      <button type="button" class="snav-btn" data-act="landing">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        Voltar ao site
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="mainWrap">
+    <div class="mobile-appbar">
+      <span class="logo-frame"><img src="/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png" alt="Gestão de Propinas" referrerpolicy="no-referrer"></span>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn small ghost hidden" data-act="pwa-install" data-pwa-btn>App</button>
+        <button type="button" class="btn small ghost" data-act="cycle-theme">Tema</button>
+      </div>
+    </div>
+    <div id="main"></div>
+  </main>
+
+  <nav class="bottomnav" aria-label="Navegação móvel">
+    <button type="button" class="bn-btn" data-nav="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Painel</span></button>
+    <button type="button" class="bn-btn" data-nav="alunos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Alunos</span></button>
+    <button type="button" class="bn-btn" data-nav="pagamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg><span>Pag.</span></button>
+    <button type="button" class="bn-btn" data-nav="caixa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Caixa</span></button>
+    <button type="button" class="bn-btn" data-nav="definicoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/></svg><span>Def.</span></button>
+  </nav>
 </div>
-</aside>
-<main class="main" id="main"></main>
-<nav class="bottomnav">
-<button class="bn-btn" data-nav="painel">📊<br>Painel</button>
-<button class="bn-btn" data-nav="alunos">👥<br>Alunos</button>
-<button class="bn-btn" data-nav="pagamentos">🧾<br>Pag.</button>
-<button class="bn-btn" data-nav="definicoes">⚙️<br>Def.</button>
-</nav>
 </div>
+
 <div id="modals"></div>
 <div id="printArea"></div>
+
 <script>
 'use strict';
-const LS='propinizap_v1',LST='propinizap_theme',LSV='propinizap_view';
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const MSHORT=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-const METHODS=['Dinheiro','TPA','Multicaixa Express','Transferência'];
-let DB,S={view:null,month:null,search:'',turmaA:'',payMonth:'',payMethod:'',paySearch:''};
-let baixaMethod='Dinheiro',tempProof=null;
-const DEFAULT_TPL='Bom dia, Sr(a). {encarregado}! Lembramos que a propina de {mes} do(a) aluno(a) {aluno} ({turma}) no valor de {valor} Kz venceu dia {vencimento}. Se já tiver pago, envie o comprovativo. Obrigado! — {escola}';
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c]));}
-function fmtInt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
-function fmtKz(n){return fmtInt(n)+' Kz';}
-function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function pad(n){return String(n).padStart(2,'0');}
-function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
-function fmtDate(iso){if(!iso)return '—';const p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
-function monthKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1);}
-function curMonthKey(){return monthKey(new Date());}
-function shiftMonth(mk,delta){const[y,m]=mk.split('-').map(Number);return monthKey(new Date(y,m-1+delta,1));}
-function mkLabel(mk){const[y,m]=mk.split('-').map(Number);return MONTHS[m-1]+' '+y;}
-function mkShort(mk){const[y,m]=mk.split('-').map(Number);return MSHORT[m-1]+' '+String(y).slice(2);}
-function monthOptions(from,to){const out=[];let mk=from,i=0;while((from<=to?mk<=to:mk>=to)&&i<40){out.push(mk);mk=shiftMonth(mk,from<=to?1:-1);i++;}return out;}
-function normPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('244'))return d;if(d.length===9&&d.startsWith('9'))return '244'+d;return d;}
-function waLink(phone,text){return 'https://wa.me/'+normPhone(phone)+'?text='+encodeURIComponent(text);}
-function initials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
-function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},2800);}
-function resizeImage(file,max,q){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height;const sc=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));};img.onerror=rej;img.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
-function defaultDB(){return{v:1,school:{name:'A Minha Escola',logo:null,whatsapp:'',dueDay:5,tpl:DEFAULT_TPL},students:[],payments:[],receiptSeq:{},reminders:{}};}
-const MEM={};
-function lsGet(k){try{return localStorage.getItem(k);}catch(e){return MEM[k]??null;}}
-function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){MEM[k]=v;return false;}}
-function loadDB(){try{const raw=lsGet(LS);if(!raw)return defaultDB();const d=JSON.parse(raw);return Object.assign(defaultDB(),d,{school:Object.assign(defaultDB().school,d.school||{})});}catch(e){return defaultDB();}}
-function storageHasDB(){return!!lsGet(LS);}
-function saveDB(){return lsSet(LS,JSON.stringify(DB));}
-function studentById(id){return DB.students.find(s=>s.id===id);}
-function paymentById(id){return DB.payments.find(p=>p.id===id);}
-function activeStudents(){return DB.students.filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'pt'));}
-function receiptNextNo(dateISO){const y=dateISO.slice(0,4);DB.receiptSeq[y]=(DB.receiptSeq[y]||0)+1;return 'R-'+y+'-'+String(DB.receiptSeq[y]).padStart(4,'0');}
-function addPayment(o){const st=o.student;const p={id:uid(),no:receiptNextNo(o.dateISO),date:o.dateISO,studentId:st.id,monthKey:o.monthKey,amount:o.amount,method:o.method,note:o.note||'',proof:o.proof||null,snap:{name:st.name,turma:st.turma,guardian:st.guardian,whatsapp:st.whatsapp,fee:st.fee}};DB.payments.push(p);return p;}
-function reminderMsg(st,mk){const t=DB.school.tpl||DEFAULT_TPL;return t.replace(/\{encarregado\}/g,st.guardian).replace(/\{aluno\}/g,st.name).replace(/\{turma\}/g,st.turma).replace(/\{valor\}/g,fmtInt(st.fee)).replace(/\{mes\}/g,mkLabel(mk)).replace(/\{vencimento\}/g,DB.school.dueDay).replace(/\{escola\}/g,DB.school.name);}
-function paidFor(sid,mk){return DB.payments.filter(p=>p.studentId===sid&&p.monthKey===mk).reduce((a,p)=>a+p.amount,0);}
-function overdueState(mk){const cur=curMonthKey();if(mk>cur)return'future';if(mk<cur)return true;return new Date().getDate()>DB.school.dueDay;}
-function statusFor(st,mk){const paid=paidFor(st.id,mk);if(paid>=st.fee&&st.fee>0||paid>0&&st.fee===0)return{paid,fee:st.fee,falta:0,status:'pago'};const os=overdueState(mk);const status=paid>0?'parcial':(os==='future'?'futuro':(os===true?'atrasado':'pendente'));return{paid,fee:st.fee,falta:st.fee-paid,status};}
-function monthTotals(mk){const sts=activeStudents();const previsto=sts.reduce((a,s)=>a+s.fee,0);const pays=DB.payments.filter(p=>p.monthKey===mk);const pago=pays.reduce((a,p)=>a+p.amount,0);const falta=Math.max(0,previsto-pago);const pend=sts.map(s=>({s,...statusFor(s,mk)})).filter(x=>x.status!=='pago');const ord={atrasado:0,parcial:1,pendente:2,futuro:3};pend.sort((a,b)=>ord[a.status]-ord[b.status]||b.falta-a.falta);return{previsto,pago,falta,pend,taxa:previsto?Math.min(100,Math.round(pago/previsto*100)):0,nRecibos:pays.length};}
-function downloadFile(name,mime,content){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);}
-function csvCell(v){v=String(v??'');return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-function paymentsCSV(pays){const head=['Recibo','Data','Aluno','Turma','Encarregado','Propina de','Forma','Valor (Kz)'];const rows=pays.map(p=>[p.no,fmtDate(p.date),p.snap.name,p.snap.turma,p.snap.guardian,mkLabel(p.monthKey),p.method,p.amount].map(csvCell).join(';'));return'\uFEFF'+head.join(';')+'\r\n'+rows.join('\r\n');}
-function seedDemo(){
-const school={name:'Centro Educativo Kwanza',logo:null,whatsapp:'923000111',dueDay:5,tpl:DEFAULT_TPL};
-const R=[['Ana Beatriz Kiala','Creche A','Joana Kiala','923111222',25000],['Mateus Dala','Creche A','António Dala','924333444',25000],['Esperança Chissola','Creche A','Rosa Chissola','925999111',25000],['Luísa Van-Dúnem','Creche B','Isabel Van-Dúnem','925555666',25000],['José Pedro Cassule','Creche B','Manuel Cassule','926777888',25000],['Maitê Nsingi','1.ª Classe','Domingas Nsingi','927999000',20000],['Rafael Muatianjo','1.ª Classe','Paulo Muatianjo','923222333',20000],['Sofia Bento','1.ª Classe','Adelaide Bento','924444555',20000],['Dinis Kiluanje','2.ª Classe','Alberto Kiluanje','925666777',20000],['Larissa Trindade','2.ª Classe','Marta Trindade','926888999',20000],['Gabriel Muanza','2.ª Classe','Filipe Muanza','926222444',20000],['Kevin Kizuete','Informática','Henrique Kizuete','927111333',15000],['Sílvia Muteka','Informática','Teresa Muteka','923555777',15000],['Bruno Lussati','Informática','Jorge Lussati','924666888',15000]];
-DB={v:1,demo:true,school,students:R.map(r=>({id:uid(),name:r[0],turma:r[1],guardian:r[2],whatsapp:r[3],fee:r[4],createdAt:todayISO(),active:true})),payments:[],receiptSeq:{},reminders:{}};
-const cur=curMonthKey();const decPaid=['Ana Beatriz','Mateus Dala','Luísa Van-Dúnem','Maitê','Rafael','Esperança','Gabriel','Sofia'];
-let mi=0;[-2,-1,0].forEach(off=>{const mk=shiftMonth(cur,off);activeStudents().filter(s=>off<0||decPaid.some(n=>s.name.startsWith(n))).forEach((s,i)=>{const day=2+((i*3+off)%7);let amount=s.fee;if(s.name.startsWith('Sofia'))amount=10000;addPayment({student:s,monthKey:mk,amount,method:METHODS[mi++%4],dateISO:mk+'-'+pad(day),note:'',proof:null});});});
+const LOGO_URL = '/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png';
+const LS = 'propinizap_v1';
+const LST = 'gestao_propinas_theme';
+const LSV = 'gestao_propinas_view';
+const NAV_ORDER = ['painel', 'alunos', 'pagamentos', 'caixa', 'definicoes'];
+const THEMES = {
+  dark: { label: 'Azul & Dourado (Escuro)', meta: '#030c26' },
+  light: { label: 'Azul & Dourado (Claro)', meta: '#f5f8fd' },
+  bw: { label: 'Preto e Branco', meta: '#000000' }
+};
+const ROLE_LABELS = { direcao: 'Direção', secretaria: 'Secretaria', tesouraria: 'Tesouraria' };
+const SLIDE_TITLES = [
+  '01. Painel, Multas e Gráficos',
+  '02. Ficha Anual e Descontos',
+  '03. Fila WhatsApp e Relatórios PDF'
+];
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MSHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const METHODS = ['Dinheiro','TPA','Multicaixa Express','Transferência'];
+const INCOME_CATS = ['Matrícula','Confirmação','Uniforme','Transporte','Material','Outra Receita'];
+const EXPENSE_CATS = ['Salários','Energia/Água','Renda','Manutenção','Outra Despesa'];
+const DEFAULT_TPL = 'Bom dia, Sr(a). {encarregado}! Lembramos que a propina de {mes} do(a) aluno(a) {aluno} ({turma}) no valor de {valor} Kz venceu dia {vencimento}. Se já tiver pago, envie o comprovativo. Obrigado! — {escola}';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let DB;
+let S = {
+  view: 'painel', month: null, search: '', turmaA: '', turmaAlunos: '',
+  payTab: 'recibos', payMonth: '', payMethod: '', paySearch: '',
+  caixaKind: '', caixaCat: '', caixaSearch: '',
+  fichaYear: new Date().getFullYear()
+};
+let baixaMethod = 'Dinheiro';
+let tempProof = null;
+let confirmCb = null;
+let slideIdx = 0;
+let slideTimer = null;
+let lastNavAnim = 'anim-up';
+let queueState = { list: [], idx: 0, mk: '' };
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
-function loadTheme(){const t=lsGet(LST)||'dark';document.documentElement.setAttribute('data-theme',t);const m=$('#metaTheme');if(m)m.content=t==='dark'?'#070708':'#f5f5f2';}
-function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme');const next=cur==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',next);lsSet(LST,next);const m=$('#metaTheme');if(m)m.content=next==='dark'?'#070708':'#f5f5f2';toast(next==='dark'?'Tema escuro':'Tema claro');}
-function enterApp(demo){if(demo||!storageHasDB()){seedDemo();saveDB();}else{DB=loadDB();}document.body.classList.add('appmode');S.month=curMonthKey();S.view='painel';render();lsSet(LSV,'app');}
-function goLanding(){document.body.classList.remove('appmode');lsSet(LSV,'landing');}
-function navTo(v){S.view=v;render();}
-function render(){$('#schoolChipName').textContent=DB.school.name||'A Minha Escola';$$('.snav-btn[data-nav],.bn-btn[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===S.view));const main=$('#main');if(S.view==='painel')main.innerHTML=viewPainel();else if(S.view==='alunos')main.innerHTML=viewAlunos();else if(S.view==='pagamentos')main.innerHTML=viewPagamentos();else if(S.view==='definicoes')main.innerHTML=viewDefinicoes();}
-function viewPainel(){const mk=S.month,t=monthTotals(mk);const pendList=t.pend.filter(x=>!S.turmaA||x.s.turma===S.turmaA);const turmaChips=['',...new Set(activeStudents().map(s=>s.turma))].map(tu=>`<button class="chip ${S.turmaA===tu?'active':''}" data-filter-turma="${esc(tu)}">${tu||'Todas'}</button>`).join('');const pendRows=pendList.length?pendList.map(x=>{const st=x.s;const badge=x.status==='atrasado'?'b-late':x.status==='parcial'?'b-part':'b-pend';const label=x.status==='atrasado'?'Atrasado':x.status==='parcial'?'Parcial':'Pendente';return`<div class="lrow"><div class="avatar">${esc(initials(st.name))}</div><div class="lrow-main"><b>${esc(st.name)}</b><div class="lrow-sub">${esc(st.turma)} · ${esc(st.guardian)}</div></div><span class="badge ${badge}">${label}</span><div class="lrow-val">${fmtKz(x.falta)}</div><div class="lrow-act"><button class="btn small" data-baixa="${st.id}">Dar baixa</button>${st.whatsapp?`<button class="btn small ghost" data-cobrar="${st.id}">Cobrar</button>`:''}</div></div>`;}).join(''):`<div class="empty"><b>Ninguém deve neste mês 🎉</b></div>`;return`<div class="vhead"><div><div class="micro">Visão geral</div><h2>Painel do Mês</h2></div><div class="vhead-r"><div class="mnav"><button class="btn icon ghost" data-shift="-1">‹</button><span class="mlabel">${esc(mkLabel(mk))}</span><button class="btn icon ghost" data-shift="1">›</button></div></div></div><div class="grid g-stats"><div class="card stat"><div class="micro">Taxa de cobrança</div><div class="num">${t.taxa}%</div><div class="sub">${fmtKz(t.pago)} de ${fmtKz(t.previsto)}</div></div><div class="card stat"><div class="micro">Previsto</div><div class="num">${fmtKz(t.previsto)}</div><div class="sub">${activeStudents().length} alunos</div></div><div class="card stat"><div class="micro">Já pago</div><div class="num">${fmtKz(t.pago)}</div><div class="sub">${t.nRecibos} recibos</div></div><div class="card stat"><div class="micro">Em falta</div><div class="num">${fmtKz(t.falta)}</div><div class="sub">${t.pend.length} pendentes</div></div></div><div class="card"><div class="card-h"><h3>Pendentes</h3><div class="chips">${turmaChips}</div></div><div class="list">${pendRows}</div></div>`;}
-function viewAlunos(){const q=(S.search||'').toLowerCase();const list=activeStudents().filter(s=>!q||[s.name,s.turma,s.guardian,s.whatsapp].join(' ').toLowerCase().includes(q));const rows=list.length?list.map(s=>{const st=statusFor(s,S.month||curMonthKey());const badge=st.status==='pago'?'b-paid':st.status==='atrasado'?'b-late':st.status==='parcial'?'b-part':'b-pend';const label=st.status==='pago'?'Pago':st.status==='atrasado'?'Atrasado':st.status==='parcial'?'Parcial':'Pendente';return`<div class="lrow"><div class="avatar">${esc(initials(s.name))}</div><div class="lrow-main"><b>${esc(s.name)}</b><div class="lrow-sub">${esc(s.turma)} · ${esc(s.guardian)}${s.whatsapp?' · '+esc(s.whatsapp):''}</div></div><span class="badge ${badge}">${label}</span><div class="lrow-val">${fmtKz(s.fee)}<small>/mês</small></div><div class="lrow-act"><button class="btn small" data-baixa="${s.id}">Dar baixa</button><button class="btn small ghost" data-edit-aluno="${s.id}">Editar</button><button class="btn small ghost" data-del-aluno="${s.id}">Apagar</button></div></div>`;}).join(''):`<div class="empty"><b>Nenhum aluno</b><button class="btn" data-act="novo-aluno">+ Novo aluno</button></div>`;return`<div class="vhead"><div><div class="micro">Cadastro</div><h2>Alunos & Encarregados</h2></div><div class="vhead-r"><button class="btn" data-act="novo-aluno">+ Novo aluno</button></div></div><div class="filters"><input class="inp" type="search" placeholder="Pesquisar…" value="${esc(S.search||'')}" data-search-alunos><span class="sumchip"><b>${list.length}</b> alunos</span></div><div class="card list">${rows}</div>`;}
-function viewPagamentos(){let pays=[...DB.payments].sort((a,b)=>b.date.localeCompare(a.date));if(S.payMonth)pays=pays.filter(p=>p.monthKey===S.payMonth);if(S.payMethod)pays=pays.filter(p=>p.method===S.payMethod);if(S.paySearch){const q=S.paySearch.toLowerCase();pays=pays.filter(p=>[p.snap.name,p.snap.turma,p.no].join(' ').toLowerCase().includes(q));}const rows=pays.length?pays.map(p=>`<div class="lrow"><div class="avatar">${esc(initials(p.snap.name))}</div><div class="lrow-main"><b>${esc(p.snap.name)}</b><div class="lrow-sub">${esc(p.no)} · ${esc(mkLabel(p.monthKey))} · ${esc(p.method)}</div></div><div class="lrow-val">${fmtKz(p.amount)}<small>${fmtDate(p.date)}</small></div><div class="lrow-act"><button class="btn small ghost" data-recibo="${p.id}">Recibo</button></div></div>`).join(''):`<div class="empty"><b>Nenhum pagamento</b></div>`;const monthOpts=monthOptions(shiftMonth(curMonthKey(),-12),curMonthKey()).map(m=>`<option value="${m}" ${S.payMonth===m?'selected':''}>${esc(mkLabel(m))}</option>`).join('');return`<div class="vhead"><div><div class="micro">Histórico</div><h2>Pagamentos</h2></div><div class="vhead-r"><button class="btn ghost" data-act="export-csv">Exportar CSV</button></div></div><div class="filters"><input class="inp" type="search" placeholder="Pesquisar…" value="${esc(S.paySearch||'')}" data-search-pay><select class="inp" data-filter-pay-month><option value="">Todos os meses</option>${monthOpts}</select><select class="inp" data-filter-pay-method><option value="">Todas</option>${METHODS.map(m=>`<option value="${esc(m)}" ${S.payMethod===m?'selected':''}>${esc(m)}</option>`).join('')}</select><span class="sumchip"><b>${pays.length}</b></span></div><div class="card list">${rows}</div>`;}
-function viewDefinicoes(){const sc=DB.school;return`<div class="vhead"><div><div class="micro">Configuração</div><h2>Definições</h2></div></div><div class="grid g-duo"><div class="card"><div class="card-h"><h3>Dados da escola</h3></div><div class="field"><label>Nome</label><input id="set-name" value="${esc(sc.name)}"></div><div class="field"><label>WhatsApp</label><input id="set-wa" value="${esc(sc.whatsapp||'')}"></div><div class="field"><label>Dia de vencimento</label><input id="set-due" type="number" min="1" max="28" value="${sc.dueDay||5}"></div><div class="field"><label>Modelo WhatsApp</label><textarea id="set-tpl" rows="4">${esc(sc.tpl||DEFAULT_TPL)}</textarea></div><button class="btn" data-act="save-school">Guardar</button></div><div class="card"><div class="card-h"><h3>Backup</h3></div><p style="color:var(--muted);font-size:13px;margin-bottom:14px">Dados só neste aparelho. Exporte regularmente.</p><div style="display:grid;gap:10px"><button class="btn ghost" data-act="export-json">Exportar backup JSON</button><button class="btn ghost" data-act="import-json">Importar backup</button><button class="btn ghost" data-act="export-csv">Exportar CSV</button><button class="btn danger" data-act="wipe">Apagar tudo</button></div><input type="file" id="import-file" accept=".json" class="hidden"></div></div>`;}
-function openModal(html){const wrap=document.createElement('div');wrap.className='modal';wrap.innerHTML=`<div class="mcard">${html}</div>`;wrap.addEventListener('click',e=>{if(e.target===wrap)closeModal();});$('#modals').appendChild(wrap);}
-function closeModal(){$$('#modals .modal').forEach(m=>m.remove());}
-function modalNovoAluno(editId){const s=editId?studentById(editId):null;openModal(`<div class="mhead"><h3>${s?'Editar':'Novo'} aluno</h3><button class="xbtn" data-close>×</button></div><div class="mbody"><div class="field"><label>Nome</label><input id="a-name" value="${esc(s?.name||'')}"></div><div class="fields2"><div class="field"><label>Turma</label><input id="a-turma" value="${esc(s?.turma||'')}"></div><div class="field"><label>Propina (Kz)</label><input id="a-fee" type="number" value="${s?.fee||''}"></div></div><div class="field"><label>Encarregado</label><input id="a-guard" value="${esc(s?.guardian||'')}"></div><div class="field"><label>WhatsApp</label><input id="a-wa" value="${esc(s?.whatsapp||'')}"></div></div><div class="mfoot"><button class="btn ghost" data-close>Cancelar</button><button class="btn" data-save-aluno="${editId||''}">Guardar</button></div>`);}
-function modalBaixa(sid){const st=studentById(sid);if(!st)return;const mk=S.month||curMonthKey();const stt=statusFor(st,mk);const falta=Math.max(0,stt.falta);baixaMethod='Dinheiro';tempProof=null;openModal(`<div class="mhead"><h3>Dar baixa — ${esc(st.name)}</h3><button class="xbtn" data-close>×</button></div><div class="mbody"><div class="field"><label>Propina de</label><select id="b-month">${monthOptions(shiftMonth(curMonthKey(),-6),shiftMonth(curMonthKey(),2)).map(m=>`<option value="${m}" ${m===mk?'selected':''}>${esc(mkLabel(m))}</option>`).join('')}</select></div><div class="fields2"><div class="field"><label>Valor (Kz)</label><input id="b-amount" type="number" value="${falta||st.fee}"></div><div class="field"><label>Data</label><input id="b-date" type="date" value="${todayISO()}"></div></div><div class="field"><label>Forma</label><div class="chips" id="b-methods">${METHODS.map(m=>`<button type="button" class="chip ${m==='Dinheiro'?'active':''}" data-method="${esc(m)}">${esc(m)}</button>`).join('')}</div></div><div class="field"><label>Nota</label><input id="b-note"></div><div class="field"><label>Comprovativo</label><div class="proofbox" id="b-proof-box">📷 Anexar foto</div><input type="file" id="b-proof" accept="image/*" class="hidden"><div id="b-thumb" class="hidden" style="margin-top:8px"></div></div></div><div class="mfoot"><button class="btn ghost" data-close>Cancelar</button><button class="btn" data-confirm-baixa="${st.id}">Confirmar</button></div>`);}
-function showRecibo(pid){const p=paymentById(pid);if(!p)return;const sc=DB.school;openModal(`<div class="mhead"><h3>Recibo ${esc(p.no)}</h3><button class="xbtn" data-close>×</button></div><div class="mbody"><div class="rpaper" id="recibo-paper"><div class="rp-head"><div class="rp-school">${esc(sc.name)}</div><div class="rp-title">RECIBO DE PROPINA</div></div><div class="rp-rows"><div><dt>Nº</dt><dd>${esc(p.no)}</dd></div><div><dt>Data</dt><dd>${fmtDate(p.date)}</dd></div><div><dt>Aluno(a)</dt><dd>${esc(p.snap.name)}</dd></div><div><dt>Turma</dt><dd>${esc(p.snap.turma)}</dd></div><div><dt>Encarregado</dt><dd>${esc(p.snap.guardian)}</dd></div><div><dt>Referente a</dt><dd>${esc(mkLabel(p.monthKey))}</dd></div><div><dt>Forma</dt><dd>${esc(p.method)}</dd></div></div><div class="rp-total"><span>Valor recebido</span><b>${fmtKz(p.amount)}</b></div></div></div><div class="mfoot"><button class="btn ghost" data-print-recibo>Imprimir</button><button class="btn ghost" data-pdf-recibo="${p.id}">PDF</button><button class="btn" data-close>Fechar</button></div>`);}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-nav],[data-shift],[data-baixa],[data-cobrar],[data-edit-aluno],[data-del-aluno],[data-recibo],[data-filter-turma],[data-method],[data-close],[data-save-aluno],[data-confirm-baixa],[data-print-recibo],[data-pdf-recibo]');if(!t)return;if(t.dataset.act==='theme'){toggleTheme();return;}if(t.dataset.act==='enter'){enterApp(false);return;}if(t.dataset.act==='demo'){enterApp(true);return;}if(t.dataset.act==='landing'){goLanding();return;}if(t.dataset.nav){navTo(t.dataset.nav);return;}if(t.dataset.shift){S.month=shiftMonth(S.month,+t.dataset.shift);render();return;}if(t.dataset.filterTurma!==undefined){S.turmaA=t.dataset.filterTurma;render();return;}if(t.dataset.baixa){modalBaixa(t.dataset.baixa);return;}if(t.dataset.cobrar){const st=studentById(t.dataset.cobrar);if(!st?.whatsapp){toast('Sem WhatsApp',true);return;}window.open(waLink(st.whatsapp,reminderMsg(st,S.month||curMonthKey())),'_blank');toast('WhatsApp aberto');return;}if(t.dataset.editAluno){modalNovoAluno(t.dataset.editAluno);return;}if(t.dataset.delAluno){if(!confirm('Remover este aluno?'))return;const s=studentById(t.dataset.delAluno);if(s){s.active=false;saveDB();render();toast('Removido');}return;}if(t.dataset.recibo){showRecibo(t.dataset.recibo);return;}if(t.dataset.act==='novo-aluno'){modalNovoAluno();return;}if(t.dataset.close!==undefined){closeModal();return;}if(t.dataset.saveAluno!==undefined){const name=$('#a-name')?.value.trim(),turma=$('#a-turma')?.value.trim(),fee=+($('#a-fee')?.value||0),guardian=$('#a-guard')?.value.trim(),whatsapp=$('#a-wa')?.value.trim();if(!name||!turma){toast('Nome e turma obrigatórios',true);return;}const id=t.dataset.saveAluno;if(id){const s=studentById(id);if(s)Object.assign(s,{name,turma,fee,guardian,whatsapp});}else{DB.students.push({id:uid(),name,turma,guardian,whatsapp,fee,createdAt:todayISO(),active:true});}saveDB();closeModal();render();toast('Guardado');return;}if(t.dataset.method){baixaMethod=t.dataset.method;$$('#b-methods .chip').forEach(c=>c.classList.toggle('active',c.dataset.method===baixaMethod));return;}if(t.dataset.confirmBaixa){const st=studentById(t.dataset.confirmBaixa);const amount=+($('#b-amount')?.value||0);const dateISO=$('#b-date')?.value||todayISO();const monthKey=$('#b-month')?.value||curMonthKey();const note=$('#b-note')?.value||'';if(!st||amount<=0){toast('Valor inválido',true);return;}const p=addPayment({student:st,monthKey,amount,method:baixaMethod,dateISO,note,proof:tempProof});saveDB();closeModal();toast('Registado · '+p.no);showRecibo(p.id);return;}if(t.dataset.printRecibo!==undefined){const paper=$('#recibo-paper');if(paper){$('#printArea').innerHTML=paper.outerHTML;window.print();}return;}if(t.dataset.pdfRecibo){const p=paymentById(t.dataset.pdfRecibo);if(!p)return;if(window.jspdf&&!window.__nojspdf){try{const{jsPDF}=window.jspdf;const doc=new jsPDF({format:'a5',unit:'mm'});doc.setFontSize(14);doc.text(DB.school.name,20,20);doc.setFontSize(11);doc.text('Recibo '+p.no,20,30);doc.text('Aluno: '+p.snap.name,20,40);doc.text('Turma: '+p.snap.turma,20,48);doc.text('Propina: '+mkLabel(p.monthKey),20,56);doc.text('Valor: '+fmtKz(p.amount),20,64);doc.text('Forma: '+p.method,20,72);doc.text('Data: '+fmtDate(p.date),20,80);doc.save(p.no+'.pdf');toast('PDF descarregado');}catch(err){toast('Erro PDF',true);}}else toast('Use Imprimir',true);return;}if(t.dataset.act==='save-school'){DB.school.name=$('#set-name')?.value.trim()||DB.school.name;DB.school.whatsapp=$('#set-wa')?.value.trim()||'';DB.school.dueDay=Math.min(28,Math.max(1,+($('#set-due')?.value||5)));DB.school.tpl=$('#set-tpl')?.value||DEFAULT_TPL;saveDB();render();toast('Guardado');return;}if(t.dataset.act==='export-csv'){downloadFile('pagamentos-'+todayISO()+'.csv','text/csv;charset=utf-8',paymentsCSV([...DB.payments].sort((a,b)=>b.date.localeCompare(a.date))));toast('CSV exportado');return;}if(t.dataset.act==='export-json'){downloadFile('backup-'+todayISO()+'.json','application/json',JSON.stringify(DB,null,2));toast('Backup exportado');return;}if(t.dataset.act==='import-json'){$('#import-file')?.click();return;}if(t.dataset.act==='wipe'){if(!confirm('Apagar TODOS os dados?'))return;DB=defaultDB();saveDB();render();toast('Apagado');return;}});
-document.addEventListener('input',e=>{if(e.target.matches('[data-search-alunos]')){S.search=e.target.value;render();}if(e.target.matches('[data-search-pay]')){S.paySearch=e.target.value;render();}});
-document.addEventListener('change',e=>{if(e.target.matches('[data-filter-pay-month]')){S.payMonth=e.target.value;render();}if(e.target.matches('[data-filter-pay-method]')){S.payMethod=e.target.value;render();}if(e.target.matches('#import-file')&&e.target.files?.[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students||!d.school)throw 0;DB=Object.assign(defaultDB(),d);saveDB();render();toast('Importado');}catch(err){toast('Ficheiro inválido',true);}};r.readAsText(e.target.files[0]);e.target.value='';}if(e.target.matches('#b-proof')&&e.target.files?.[0]){resizeImage(e.target.files[0],900,.7).then(data=>{tempProof=data;const th=$('#b-thumb');if(th){th.classList.remove('hidden');th.innerHTML=`<div class="thumb"><img src="${data}"></div>`;}const box=$('#b-proof-box');if(box)box.style.display='none';}).catch(()=>toast('Erro na imagem',true));}});
-document.addEventListener('click',e=>{if(e.target.closest('#b-proof-box'))$('#b-proof')?.click();});
-function init(){loadTheme();DB=loadDB();const last=lsGet(LSV);if(last==='app'&&storageHasDB()){document.body.classList.add('appmode');S.month=curMonthKey();S.view='painel';render();}}
-document.addEventListener('DOMContentLoaded',init);
+function fmtInt(n) { return Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function fmtKz(n) { return fmtInt(n) + ' Kz'; }
+function uid() { return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmtDate(iso) { if (!iso) return '—'; const p = iso.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+function monthKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function curMonthKey() { return monthKey(new Date()); }
+function shiftMonth(mk, delta) { const [y, m] = mk.split('-').map(Number); return monthKey(new Date(y, m - 1 + delta, 1)); }
+function mkLabel(mk) { const [y, m] = mk.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; }
+function mkShort(mk) { const [y, m] = mk.split('-').map(Number); return MSHORT[m - 1]; }
+function monthOptions(from, to) {
+  const out = []; let mk = from, i = 0;
+  while ((from <= to ? mk <= to : mk >= to) && i < 48) { out.push(mk); mk = shiftMonth(mk, from <= to ? 1 : -1); i++; }
+  return out;
+}
+function normPhone(p) {
+  let d = String(p || '').replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.startsWith('244')) return d;
+  if (d.length === 9 && d.startsWith('9')) return '244' + d;
+  return d;
+}
+function waLink(phone, text) { return 'https://wa.me/' + normPhone(phone) + '?text=' + encodeURIComponent(text); }
+function initials(name) { return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
+function toast(msg, err) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (err ? ' err' : '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 260); }, 2800);
+}
+function resizeImage(file, max, q) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc));
+        c.height = Math.max(1, Math.round(img.height * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', q));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+/* ============ PERMISSÕES RBAC ============ */
+function cloudState() { return window.GPCloud?.getState?.() || { ready: false, user: null, role: 'direcao', isOwner: false }; }
+function isSignedInCloud() { return Boolean(cloudState().user); }
+function currentRole() { return isSignedInCloud() ? (cloudState().role || 'secretaria') : 'direcao'; }
+function isDirecaoRole() { return !isSignedInCloud() || cloudState().isOwner || currentRole() === 'direcao'; }
+function canEditStudents() { return isDirecaoRole() || currentRole() === 'secretaria'; }
+function canEditFinance() { return isDirecaoRole() || currentRole() === 'tesouraria'; }
+
+/* ============ DADOS & PERSISTÊNCIA ============ */
+const MEM = {};
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return MEM[k] ?? null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { MEM[k] = v; return false; } }
+function defaultDB() {
+  return {
+    v: 2,
+    school: { name: 'A Minha Escola', logo: null, whatsapp: '', dueDay: 5, lateFeeMode: 'none', lateFeeValue: 0, tpl: DEFAULT_TPL },
+    students: [],
+    payments: [],
+    receiptSeq: {},
+    remindersList: [],
+    ledger: []
+  };
+}
+function normalizeDB(raw) {
+  const base = defaultDB();
+  const d = Object.assign(base, raw || {});
+  d.school = Object.assign(defaultDB().school, (raw && raw.school) || {});
+  d.students = Array.isArray(d.students) ? d.students.map(s => Object.assign({ discountType: 'none', discountValue: 0, scholarshipReason: '', active: true }, s)) : [];
+  d.payments = Array.isArray(d.payments) ? d.payments : [];
+  d.remindersList = Array.isArray(d.remindersList) ? d.remindersList : [];
+  d.ledger = Array.isArray(d.ledger) ? d.ledger : [];
+  d.receiptSeq = d.receiptSeq || {};
+  return d;
+}
+function loadDB() {
+  try {
+    const raw = lsGet(LS);
+    return raw ? normalizeDB(JSON.parse(raw)) : defaultDB();
+  } catch (e) {
+    return defaultDB();
+  }
+}
+function storageHasDB() { return !!lsGet(LS); }
+function saveDB() { return lsSet(LS, JSON.stringify(DB)); }
+
+// Bridge callbacks for firebase-sync.js
+window.GPAppGetLocalDB = () => DB;
+window.GPAppApplyCloudData = (cloud) => {
+  if (cloud.school) {
+    DB.school = Object.assign(DB.school, {
+      name: cloud.school.name || DB.school.name,
+      whatsapp: cloud.school.whatsapp || '',
+      dueDay: Number(cloud.school.dueDay) || 5,
+      lateFeeMode: cloud.school.lateFeeMode || 'none',
+      lateFeeValue: Number(cloud.school.lateFeeValue) || 0,
+      tpl: cloud.school.tpl || DEFAULT_TPL
+    });
+  }
+  DB.students = cloud.students || [];
+  // Keep local proof images if matching payment id exists locally
+  const localProofs = new Map((DB.payments || []).filter(p => p.proof).map(p => [p.id, p.proof]));
+  DB.payments = (cloud.payments || []).map(p => ({ ...p, proof: localProofs.get(p.id) || null }));
+  DB.remindersList = cloud.reminders || [];
+  DB.ledger = cloud.ledger || [];
+  saveDB();
+  if (document.body.classList.contains('appmode')) render(true);
+};
+
+function studentById(id) { return DB.students.find(s => s.id === id); }
+function paymentById(id) { return DB.payments.find(p => p.id === id); }
+function activeStudents() { return DB.students.filter(s => s.active !== false).sort((a, b) => a.name.localeCompare(b.name, 'pt')); }
+function receiptNextNo(dateISO) {
+  const y = dateISO.slice(0, 4);
+  DB.receiptSeq[y] = (DB.receiptSeq[y] || 0) + 1;
+  return 'R-' + y + '-' + String(DB.receiptSeq[y]).padStart(4, '0');
+}
+
+/* ============ CÁLCULO DE PROPINA, DESCONTO E MULTA ============ */
+function paidFor(sid, mk) {
+  return DB.payments.filter(p => p.studentId === sid && p.monthKey === mk).reduce((a, p) => a + (Number(p.amount) || 0), 0);
+}
+function overdueState(mk) {
+  const cur = curMonthKey();
+  if (mk > cur) return 'future';
+  if (mk < cur) return true;
+  return new Date().getDate() > (Number(DB.school.dueDay) || 5);
+}
+function calcFeeDetails(st, mk) {
+  const baseFee = Math.max(0, Number(st.fee) || 0);
+  const dt = st.discountType || 'none';
+  const dv = Math.max(0, Number(st.discountValue) || 0);
+  let discountAmount = 0;
+  if (dt === 'exempt') discountAmount = baseFee;
+  else if (dt === 'percent') discountAmount = Math.round(baseFee * Math.min(100, dv) / 100);
+  else if (dt === 'fixed') discountAmount = Math.min(baseFee, dv);
+  const netFee = Math.max(0, baseFee - discountAmount);
+  const paid = paidFor(st.id, mk);
+  const os = overdueState(mk);
+  const isOverdue = os === true && netFee > 0 && paid < netFee;
+
+  let lateFeeAmount = 0;
+  if (isOverdue) {
+    const lm = DB.school.lateFeeMode || 'none';
+    const lv = Math.max(0, Number(DB.school.lateFeeValue) || 0);
+    if (lm === 'percent') lateFeeAmount = Math.round(netFee * lv / 100);
+    else if (lm === 'fixed') lateFeeAmount = lv;
+  }
+  const totalDue = netFee + lateFeeAmount;
+  const falta = Math.max(0, totalDue - paid);
+  let status = 'pendente';
+  if (dt === 'exempt' || (netFee === 0 && baseFee === 0)) status = 'isento';
+  else if (paid >= netFee && netFee > 0 && paid >= totalDue - lateFeeAmount && paid >= netFee) status = 'pago';
+  if (status !== 'isento' && paid < totalDue) {
+    if (paid > 0 && paid >= netFee && lateFeeAmount > 0) status = 'pago';
+    else if (paid > 0) status = 'parcial';
+    else status = os === 'future' ? 'futuro' : (os === true ? 'atrasado' : 'pendente');
+  }
+  if (status === 'pago') {
+    return { baseFee, discountAmount, netFee, isOverdue: false, lateFeeAmount: 0, totalDue: netFee, paid, falta: 0, status };
+  }
+  if (status === 'isento') {
+    return { baseFee, discountAmount, netFee: 0, isOverdue: false, lateFeeAmount: 0, totalDue: 0, paid, falta: 0, status };
+  }
+  return { baseFee, discountAmount, netFee, isOverdue, lateFeeAmount, totalDue, paid, falta, status };
+}
+function statusMeta(st) {
+  if (st === 'pago') return { cls: 'st-paid', lbl: 'Pago' };
+  if (st === 'isento') return { cls: 'st-ok', lbl: 'Isento' };
+  if (st === 'parcial') return { cls: 'st-part', lbl: 'Parcial' };
+  if (st === 'atrasado') return { cls: 'st-late', lbl: 'Atrasado' };
+  if (st === 'futuro') return { cls: 'st-fut', lbl: 'Futuro' };
+  return { cls: 'st-pend', lbl: 'Pendente' };
+}
+function discountLabel(st) {
+  if (st.discountType === 'exempt') return 'Bolsa / Isento 100%';
+  if (st.discountType === 'percent' && st.discountValue > 0) return `Desconto ${st.discountValue}%`;
+  if (st.discountType === 'fixed' && st.discountValue > 0) return `Desconto ${fmtKz(st.discountValue)}`;
+  return '';
+}
+function monthTotals(mk) {
+  const sts = activeStudents();
+  const details = sts.map(s => ({ s, ...calcFeeDetails(s, mk) }));
+  const previsto = details.reduce((a, x) => a + x.netFee + x.lateFeeAmount, 0);
+  const pays = DB.payments.filter(p => p.monthKey === mk);
+  const pago = pays.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+  const falta = details.reduce((a, x) => a + x.falta, 0);
+  const pend = details.filter(x => x.status !== 'pago' && x.status !== 'isento');
+  const ord = { atrasado: 0, parcial: 1, pendente: 2, futuro: 3 };
+  pend.sort((a, b) => ord[a.status] - ord[b.status] || b.falta - a.falta);
+  return { previsto, pago, falta, pend, taxa: previsto ? Math.min(100, Math.round(pago / previsto * 100)) : 0, nRecibos: pays.length, pays };
+}
+function remindersFor(sid, mk) {
+  return (DB.remindersList || []).filter(r => r.studentId === sid && r.monthKey === mk).sort((a, b) => b.sentDate.localeCompare(a.sentDate));
+}
+function reminderMsg(st, mk, overrideAmount) {
+  const f = calcFeeDetails(st, mk);
+  const valor = overrideAmount !== undefined ? overrideAmount : (f.falta || f.totalDue);
+  const t = DB.school.tpl || DEFAULT_TPL;
+  return t
+    .replace(/\{encarregado\}/g, st.guardian || 'Encarregado')
+    .replace(/\{aluno\}/g, st.name)
+    .replace(/\{turma\}/g, st.turma)
+    .replace(/\{valor\}/g, fmtInt(valor))
+    .replace(/\{mes\}/g, mkLabel(mk))
+    .replace(/\{vencimento\}/g, DB.school.dueDay || 5)
+    .replace(/\{escola\}/g, DB.school.name || 'A Minha Escola');
+}
+function addPayment(o) {
+  const st = o.student;
+  const p = {
+    id: uid(),
+    no: receiptNextNo(o.dateISO),
+    date: o.dateISO,
+    studentId: st.id,
+    monthKey: o.monthKey,
+    amount: Number(o.amount) || 0,
+    baseFee: Number(o.baseFee ?? st.fee) || 0,
+    discountAmount: Number(o.discountAmount ?? 0) || 0,
+    lateFeeAmount: Number(o.lateFeeAmount ?? 0) || 0,
+    method: o.method,
+    note: o.note || '',
+    proof: o.proof || null,
+    hasProof: Boolean(o.proof),
+    snap: { name: st.name, turma: st.turma, guardian: st.guardian, whatsapp: st.whatsapp, fee: st.fee }
+  };
+  DB.payments.push(p);
+  return p;
+}
+function logReminder(st, mk, amountDue) {
+  const rem = {
+    id: uid(),
+    studentId: st.id,
+    studentName: st.name,
+    guardian: st.guardian || '',
+    phone: st.whatsapp || '',
+    monthKey: mk,
+    sentDate: todayISO(),
+    amountDue: Number(amountDue) || 0,
+    channel: 'whatsapp'
+  };
+  DB.remindersList.unshift(rem);
+  saveDB();
+  if (isSignedInCloud()) window.GPCloud.saveReminder(rem).catch(() => {});
+  return rem;
+}
+function caixaTotals(mk) {
+  const propinas = DB.payments.filter(p => p.monthKey === mk).reduce((a, p) => a + (Number(p.amount) || 0), 0);
+  const entries = DB.ledger.filter(l => l.monthKey === mk);
+  const outrasReceitas = entries.filter(l => l.kind === 'income').reduce((a, l) => a + (Number(l.amount) || 0), 0);
+  const despesas = entries.filter(l => l.kind === 'expense').reduce((a, l) => a + (Number(l.amount) || 0), 0);
+  const saldo = propinas + outrasReceitas - despesas;
+  return { propinas, outrasReceitas, despesas, saldo, entries };
+}
+
+function downloadFile(name, mime, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function csvCell(v) { v = String(v ?? ''); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function paymentsCSV(pays) {
+  const head = ['Recibo','Data','Aluno','Turma','Encarregado','Propina de','Base (Kz)','Desconto (Kz)','Multa (Kz)','Forma','Valor (Kz)'];
+  const rows = pays.map(p => [p.no, fmtDate(p.date), p.snap.name, p.snap.turma, p.snap.guardian, mkLabel(p.monthKey), p.baseFee ?? p.snap.fee, p.discountAmount ?? 0, p.lateFeeAmount ?? 0, p.method, p.amount].map(csvCell).join(';'));
+  return '\uFEFF' + head.join(';') + '\r\n' + rows.join('\r\n');
+}
+function ledgerCSV(entries) {
+  const head = ['Data','Tipo','Categoria','Descrição','Aluno','Forma','Valor (Kz)','Nota'];
+  const rows = entries.map(e => [fmtDate(e.date), e.kind === 'expense' ? 'Despesa' : 'Receita', e.category, e.description, e.studentName || '', e.method, e.amount, e.note || ''].map(csvCell).join(';'));
+  return '\uFEFF' + head.join(';') + '\r\n' + rows.join('\r\n');
+}
+
+function seedDemo() {
+  const school = { name: 'Centro Educativo Kwanza', logo: null, whatsapp: '923000111', dueDay: 5, lateFeeMode: 'percent', lateFeeValue: 5, tpl: DEFAULT_TPL };
+  const R = [
+    ['Ana Beatriz Kiala','Creche A','Joana Kiala','923111222',25000,'percent',20,'Bolsa mérito'],
+    ['Mateus Dala','Creche A','António Dala','924333444',25000,'none',0,''],
+    ['Esperança Chissola','Creche A','Rosa Chissola','925999111',25000,'none',0,''],
+    ['Luísa Van-Dúnem','Creche B','Isabel Van-Dúnem','925555666',25000,'fixed',5000,'Desconto irmãos'],
+    ['José Pedro Cassule','Creche B','Manuel Cassule','926777888',25000,'none',0,''],
+    ['Maitê Nsingi','1.ª Classe','Domingas Nsingi','927999000',20000,'none',0,''],
+    ['Rafael Muatianjo','1.ª Classe','Paulo Muatianjo','923222333',20000,'none',0,''],
+    ['Sofia Bento','1.ª Classe','Adelaide Bento','924444555',20000,'none',0,''],
+    ['Dinis Kiluanje','2.ª Classe','Alberto Kiluanje','925666777',20000,'none',0,''],
+    ['Larissa Trindade','2.ª Classe','Marta Trindade','926888999',20000,'exempt',0,'Bolsa social'],
+    ['Gabriel Muanza','2.ª Classe','Filipe Muanza','926222444',20000,'none',0,''],
+    ['Kevin Kizuete','Informática','Henrique Kizuete','927111333',15000,'none',0,''],
+    ['Sílvia Muteka','Informática','Teresa Muteka','923555777',15000,'none',0,''],
+    ['Bruno Lussati','Informática','Jorge Lussati','924666888',15000,'none',0,'']
+  ];
+  DB = {
+    v: 2, demo: true, school,
+    students: R.map(r => ({
+      id: uid(), name: r[0], turma: r[1], guardian: r[2], whatsapp: r[3], fee: r[4],
+      discountType: r[5], discountValue: r[6], scholarshipReason: r[7],
+      createdAt: todayISO(), active: true
+    })),
+    payments: [], receiptSeq: {}, remindersList: [], ledger: []
+  };
+  const cur = curMonthKey();
+  const curPaid = ['Ana Beatriz','Mateus Dala','Luísa Van-Dúnem','Maitê','Rafael','Esperança','Gabriel','Sofia'];
+  let mi = 0;
+  [-4,-3,-2,-1,0].forEach(off => {
+    const mk = shiftMonth(cur, off);
+    activeStudents().forEach((s, i) => {
+      if (s.discountType === 'exempt') return;
+      const shouldPay = off < 0 ? (off === -1 ? i % 7 !== 0 : true) : curPaid.some(n => s.name.startsWith(n));
+      if (!shouldPay) return;
+      const f = calcFeeDetails(s, mk);
+      let amount = f.netFee;
+      if (off === 0 && s.name.startsWith('Sofia')) amount = Math.round(f.netFee / 2);
+      const day = Math.min(25, 2 + ((i * 3 + Math.abs(off)) % 6));
+      addPayment({ student: s, monthKey: mk, amount, baseFee: f.baseFee, discountAmount: f.discountAmount, lateFeeAmount: 0, method: METHODS[mi++ % 4], dateISO: mk + '-' + pad(day), note: '' });
+    });
+  });
+  const s0 = DB.students[0], s1 = DB.students[1];
+  DB.ledger = [
+    { id: uid(), kind: 'income', category: 'Matrícula', description: 'Matrícula anual — Ana Beatriz Kiala', amount: 15000, method: 'Multicaixa Express', date: cur + '-02', monthKey: cur, studentId: s0.id, studentName: s0.name, note: '' },
+    { id: uid(), kind: 'income', category: 'Uniforme', description: 'Kit uniforme completo (2 unidades)', amount: 22000, method: 'TPA', date: cur + '-04', monthKey: cur, studentId: s1.id, studentName: s1.name, note: '' },
+    { id: uid(), kind: 'expense', category: 'Energia/Água', description: 'Fatura de energia elétrica', amount: 18500, method: 'Transferência', date: cur + '-05', monthKey: cur, studentId: '', studentName: '', note: '' },
+    { id: uid(), kind: 'expense', category: 'Salários', description: 'Subsídio equipa auxiliar', amount: 65000, method: 'Transferência', date: cur + '-06', monthKey: cur, studentId: '', studentName: '', note: '' }
+  ];
+  DB.remindersList = [
+    { id: uid(), studentId: DB.students[8].id, studentName: DB.students[8].name, guardian: DB.students[8].guardian, phone: DB.students[8].whatsapp, monthKey: cur, sentDate: todayISO(), amountDue: 21000, channel: 'whatsapp' }
+  ];
+}
+
+/* ============ TEMAS ============ */
+function applyTheme(t, silent) {
+  const next = THEMES[t] ? t : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  lsSet(LST, next);
+  const meta = $('#metaTheme');
+  if (meta) meta.content = THEMES[next].meta;
+  $$('[data-set-theme]').forEach(el => el.classList.toggle('active', el.dataset.setTheme === next));
+  $$('[data-theme-label]').forEach(el => { el.textContent = el.dataset.themeLabel === next ? 'Tema ativo' : 'Selecionar'; });
+  if (!silent) toast('Tema: ' + THEMES[next].label);
+}
+function loadTheme() { applyTheme(lsGet(LST) || 'dark', true); }
+function cycleTheme() {
+  const order = ['dark', 'light', 'bw'];
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(order[(order.indexOf(cur) + 1) % order.length], false);
+}
+
+/* ============ NAVEGAÇÃO & PWA / CLOUD UI ============ */
+function updatePWAUI() {
+  const p = window.GPPWA?.getState?.() || { isInstallable: false, isInstalled: false, isIOS: false, isOnline: true };
+  const bar = $('#offlineBar');
+  if (bar) bar.classList.toggle('hidden', p.isOnline);
+  const showInstall = !p.isInstalled && (p.isInstallable || p.isIOS);
+  $$('[data-pwa-btn]').forEach(b => b.classList.toggle('hidden', !showInstall));
+}
+function updateCloudSidebarUI() {
+  const cs = cloudState();
+  const roleLbl = $('#sidebarRoleLabel');
+  if (roleLbl) roleLbl.textContent = cs.user ? `${ROLE_LABELS[cs.role] || cs.role} · Nuvem` : 'Modo local';
+  const slot = $('#sidebarCloudSlot');
+  if (!slot) return;
+  if (cs.user) {
+    const ini = initials(cs.user.displayName || cs.user.email);
+    slot.innerHTML = `<div class="cloud-mini">
+      ${cs.user.photoURL ? `<img class="cloud-mini-av" src="${esc(cs.user.photoURL)}" alt="" referrerpolicy="no-referrer">` : `<div class="cloud-mini-av">${esc(ini)}</div>`}
+      <div class="cloud-mini-info">
+        <b>${esc(cs.user.displayName || cs.user.email)}</b>
+        <span>${cs.syncing ? 'A sincronizar...' : (ROLE_LABELS[cs.role] || 'Ligado')}</span>
+      </div>
+      <button type="button" class="btn small ghost" data-act="cloud-sync" title="Sincronizar" style="padding:4px 8px;min-height:28px">↻</button>
+    </div>`;
+  } else {
+    slot.innerHTML = `<button type="button" class="btn small ghost" data-act="cloud-login" style="width:100%">Entrar com Google</button>`;
+  }
+}
+
+function enterApp(demo) {
+  if (demo || !storageHasDB()) { seedDemo(); saveDB(); }
+  else { DB = loadDB(); }
+  document.body.classList.add('appmode');
+  S.month = curMonthKey();
+  S.view = 'painel';
+  lastNavAnim = 'anim-up';
+  render();
+  lsSet(LSV, 'app');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function goLanding() {
+  document.body.classList.remove('appmode');
+  lsSet(LSV, 'landing');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function navTo(v) {
+  if (v === S.view) return;
+  lastNavAnim = NAV_ORDER.indexOf(v) > NAV_ORDER.indexOf(S.view) ? 'anim-right' : 'anim-left';
+  S.view = v;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ CARROSSEL ============ */
+function goSlide(idx, userTriggered) {
+  const total = SLIDE_TITLES.length;
+  slideIdx = (idx + total) % total;
+  const track = $('#sliderTrack');
+  if (track) track.style.transform = `translate3d(-${slideIdx * 100}%,0,0)`;
+  const title = $('#slideTitle'); if (title) title.textContent = SLIDE_TITLES[slideIdx];
+  const count = $('#slideCount'); if (count) count.textContent = `${slideIdx + 1} / ${total}`;
+  $$('.sdot').forEach((d, i) => { d.classList.toggle('active', i === slideIdx); d.setAttribute('aria-selected', String(i === slideIdx)); });
+  if (userTriggered) restartSlideAutoplay();
+}
+function stopSlideAutoplay() { if (slideTimer) { clearInterval(slideTimer); slideTimer = null; } }
+function restartSlideAutoplay() {
+  stopSlideAutoplay();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  slideTimer = setInterval(() => { if (!document.body.classList.contains('appmode')) goSlide(slideIdx + 1, false); }, 5500);
+}
+function initSlider() {
+  const slider = $('#heroSlider'); if (!slider) return;
+  slider.addEventListener('mouseenter', stopSlideAutoplay);
+  slider.addEventListener('mouseleave', restartSlideAutoplay);
+  let sx = 0, drag = false;
+  const vp = $('#sliderViewport');
+  vp.addEventListener('touchstart', e => { sx = e.touches[0].clientX; drag = true; stopSlideAutoplay(); }, { passive: true });
+  vp.addEventListener('touchend', e => {
+    if (!drag) return; drag = false;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 45) goSlide(dx < 0 ? slideIdx + 1 : slideIdx - 1, true);
+    else restartSlideAutoplay();
+  }, { passive: true });
+  goSlide(0, false); restartSlideAutoplay();
+}
+function initScrollReveals() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const els = $$('[data-reveal]');
+  els.forEach(el => { if (el.getBoundingClientRect().top > window.innerHeight * 0.96) el.setAttribute('data-reveal', 'pre'); });
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.setAttribute('data-reveal', 'in'); io.unobserve(en.target); } }), { threshold: 0.1 });
+  els.forEach(el => io.observe(el));
+}
+
+/* ============ RENDER ============ */
+function render(skipAnim) {
+  const chip = $('#schoolChipName'); if (chip) chip.textContent = DB.school.name || 'A Minha Escola';
+  updateCloudSidebarUI();
+  updatePWAUI();
+  $$('.snav-btn[data-nav],.bn-btn[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === S.view));
+  const main = $('#main');
+  let html = '';
+  if (S.view === 'painel') html = viewPainel();
+  else if (S.view === 'alunos') html = viewAlunos();
+  else if (S.view === 'pagamentos') html = viewPagamentos();
+  else if (S.view === 'caixa') html = viewCaixa();
+  else if (S.view === 'definicoes') html = viewDefinicoes();
+  main.innerHTML = `<div class="${skipAnim ? '' : lastNavAnim}">${html}</div>`;
+  lastNavAnim = '';
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', true);
+}
+
+function buildBarChart(curMk) {
+  const months = []; for (let i = -5; i <= 0; i++) months.push(shiftMonth(curMk, i));
+  const data = months.map(mk => { const t = monthTotals(mk); return { mk, lbl: mkShort(mk), prev: t.previsto, pago: t.pago, taxa: t.taxa }; });
+  const maxVal = Math.max(10000, ...data.map(d => Math.max(d.prev, d.pago)));
+  const W = 520, H = 185, padL = 42, padB = 26, padT = 16, innerH = H - padB - padT;
+  const step = (W - padL - 12) / data.length;
+  const grid = [0, 0.5, 1].map(f => {
+    const y = padT + innerH * (1 - f);
+    return `<line class="grid-l" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/><text x="${padL - 8}" y="${y + 4}" text-anchor="end">${Math.round(maxVal * f / 1000)}k</text>`;
+  }).join('');
+  const bars = data.map((d, i) => {
+    const cx = padL + step * i + step / 2;
+    const hPrev = Math.max(2, (d.prev / maxVal) * innerH);
+    const hPago = Math.max(d.pago > 0 ? 2 : 0, (d.pago / maxVal) * innerH);
+    const tip = `${mkLabel(d.mk)}\nPrevisto: ${fmtKz(d.prev)}\nPago: ${fmtKz(d.pago)} (${d.taxa}%)`;
+    return `<g data-tip="${esc(tip)}"><rect class="b-prev" x="${cx - 15}" y="${padT + innerH - hPrev}" width="13" height="${hPrev}" rx="3"/><rect class="b-pay" x="${cx + 2}" y="${padT + innerH - hPago}" width="13" height="${hPago}" rx="3"/><text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(d.lbl)}</text></g>`;
+  }).join('');
+  return `<div class="barchart"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}</svg></div>`;
+}
+function buildDonut(pays) {
+  const total = pays.reduce((a, p) => a + p.amount, 0);
+  const colors = ['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+  const items = METHODS.map((m, i) => {
+    const v = pays.filter(p => p.method === m).reduce((a, p) => a + p.amount, 0);
+    return { m, v, c: colors[i], pct: total ? Math.round(v / total * 100) : 0 };
+  });
+  const R = 46, C = 2 * Math.PI * R; let off = 0;
+  const segs = total ? items.filter(it => it.v > 0).map(it => {
+    const len = (it.v / total) * C;
+    const s = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${it.c}" stroke-width="17" stroke-dasharray="${len} ${C}" stroke-dashoffset="-${off}"/>`;
+    off += len; return s;
+  }).join('') : `<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--soft2)" stroke-width="17"/>`;
+  return `<div class="donutwrap"><div class="dc"><svg viewBox="0 0 120 120">${segs}</svg><div class="dc-mid"><b>${pays.length}</b><span>recibos</span></div></div><div class="dlegend">${items.map(it => `<div class="drow"><span class="ldot" style="background:${it.c}"></span><span class="dlbl">${esc(it.m)}</span><b>${it.pct}%</b></div>`).join('')}</div></div>`;
+}
+function buildTurmaBars(mk) {
+  const sts = activeStudents();
+  const turmas = Array.from(new Set(sts.map(s => s.turma))).sort((a, b) => a.localeCompare(b, 'pt'));
+  if (!turmas.length) return `<p class="sublabel">Adicione alunos para acompanhar por turma.</p>`;
+  return turmas.map(tu => {
+    const grp = sts.filter(s => s.turma === tu).map(s => calcFeeDetails(s, mk));
+    const prev = grp.reduce((a, x) => a + x.netFee + x.lateFeeAmount, 0);
+    const pago = grp.reduce((a, x) => a + x.paid, 0);
+    const pct = prev ? Math.min(100, Math.round(pago / prev * 100)) : 0;
+    return `<div class="prow"><div class="prow-h"><b>${esc(tu)}</b><span>${fmtKz(pago)} / ${fmtKz(prev)} · ${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+}
+
+function viewPainel() {
+  const mk = S.month || curMonthKey();
+  const t = monthTotals(mk);
+  const cx = caixaTotals(mk);
+  const ringC = 2 * Math.PI * 28;
+  const ringOff = ringC * (1 - t.taxa / 100);
+  const turmas = ['', ...Array.from(new Set(activeStudents().map(s => s.turma))).sort((a, b) => a.localeCompare(b, 'pt'))];
+  const turmaChips = turmas.map(tu => `<button type="button" class="chip ${S.turmaA === tu ? 'active' : ''}" data-filter-turma="${esc(tu)}">${esc(tu || 'Todas')}</button>`).join('');
+  const pendList = t.pend.filter(x => !S.turmaA || x.s.turma === S.turmaA);
+  const pendRows = pendList.length ? pendList.map(x => {
+    const st = x.s, sm = statusMeta(x.status);
+    const rems = remindersFor(st.id, mk);
+    const remTxt = rems.length ? ` · Cobrado ${fmtDate(rems[0].sentDate)}${rems.length > 1 ? ' (' + rems.length + '×)' : ''}` : '';
+    const extraTxt = x.lateFeeAmount > 0 ? ` · inclui multa ${fmtKz(x.lateFeeAmount)}` : '';
+    return `<div class="lrow">
+      <div class="avatar">${esc(initials(st.name))}</div>
+      <div class="lrow-main">
+        <button type="button" class="link-btn" data-ficha="${esc(st.id)}">${esc(st.name)}</button>
+        <div class="lrow-sub">${esc(st.turma)} · ${esc(st.guardian || 'Sem encarregado')}${extraTxt}${remTxt}</div>
+      </div>
+      <span class="st-tag ${sm.cls}">${sm.lbl}</span>
+      <div class="lrow-val">${fmtKz(x.falta)}<small>em falta</small></div>
+      <div class="lrow-act">
+        ${canEditFinance() ? `<button type="button" class="btn small" data-baixa="${esc(st.id)}">Dar baixa</button>` : ''}
+        ${st.whatsapp ? `<button type="button" class="btn small ghost" data-cobrar="${esc(st.id)}">Cobrar</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty"><b>${activeStudents().length ? 'Todas as propinas liquidadas neste mês.' : 'Sem alunos registados.'}</b>${!activeStudents().length && canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}</div>`;
+
+  return `
+  <div class="vhead">
+    <div><span class="kicker">Visão geral · ${esc(DB.school.name)}</span><h2>Painel do Mês</h2></div>
+    <div class="vhead-r">
+      <div class="mnav">
+        <button type="button" class="btn icon ghost" data-shift="-1" aria-label="Mês anterior">‹</button>
+        <span class="mlabel">${esc(mkLabel(mk))}</span>
+        <button type="button" class="btn icon ghost" data-shift="1" aria-label="Próximo mês">›</button>
+      </div>
+      <button type="button" class="btn ghost" data-act="queue-wa">Fila WhatsApp</button>
+      <button type="button" class="btn ghost" data-act="monthly-pdf">Relatório PDF</button>
+      ${canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}
+    </div>
+  </div>
+  <div class="grid g-stats">
+    <div class="card stat stat-ring">
+      <div class="ring-sm"><svg viewBox="0 0 68 68"><circle class="trk" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${ringC.toFixed(2)}" stroke-dashoffset="${ringOff.toFixed(2)}"/></svg><b>${t.taxa}%</b></div>
+      <div><div class="sublabel">Taxa de cobrança</div><div class="num">${t.taxa}%</div><div class="sub">${t.nRecibos} recibos emitidos</div></div>
+    </div>
+    <div class="card stat"><div class="sublabel">Previsto (c/ desc. e multas)</div><div class="num">${fmtKz(t.previsto)}</div><div class="sub">${activeStudents().length} alunos ativos</div></div>
+    <div class="card stat"><div class="sublabel">Propinas recebidas</div><div class="num">${fmtKz(t.pago)}</div><div class="sub">Saldo caixa: ${fmtKz(cx.saldo)}</div></div>
+    <div class="card stat"><div class="sublabel">Em falta</div><div class="num">${fmtKz(t.falta)}</div><div class="sub">${t.pend.length} pendentes</div></div>
+  </div>
+  <div class="grid g-duo">
+    <div class="card"><div class="card-h"><h3>Evolução dos últimos 6 meses</h3><div class="chart-legend"><span><i class="ldot" style="background:var(--c3);opacity:.55"></i>Previsto</span><span><i class="ldot" style="background:var(--c1)"></i>Pago</span></div></div>${buildBarChart(mk)}</div>
+    <div class="card"><div class="card-h"><h3>Formas de pagamento</h3></div>${buildDonut(t.pays)}</div>
+  </div>
+  <div class="grid g-duo">
+    <div class="card"><div class="card-h"><h3>Alunos pendentes</h3><div class="chips">${turmaChips}</div></div><div class="list">${pendRows}</div></div>
+    <div class="card"><div class="card-h"><h3>Cobrança por turma</h3></div>${buildTurmaBars(mk)}</div>
+  </div>`;
+}
+
+function viewAlunos() {
+  const q = (S.search || '').toLowerCase();
+  const turmas = Array.from(new Set(activeStudents().map(s => s.turma))).sort((a, b) => a.localeCompare(b, 'pt'));
+  const list = activeStudents().filter(s => {
+    if (S.turmaAlunos && s.turma !== S.turmaAlunos) return false;
+    return !q || [s.name, s.turma, s.guardian, s.whatsapp, s.scholarshipReason || ''].join(' ').toLowerCase().includes(q);
+  });
+  const mk = S.month || curMonthKey();
+  const rows = list.length ? list.map(s => {
+    const f = calcFeeDetails(s, mk), sm = statusMeta(f.status), dl = discountLabel(s);
+    return `<div class="lrow">
+      <div class="avatar">${esc(initials(s.name))}</div>
+      <div class="lrow-main">
+        <button type="button" class="link-btn" data-ficha="${esc(s.id)}">${esc(s.name)}</button>
+        <div class="lrow-sub">${esc(s.turma)} · ${esc(s.guardian || 'Sem encarregado')}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}${dl ? ' · ' + esc(dl) : ''}</div>
+      </div>
+      <span class="st-tag ${sm.cls}">${sm.lbl}</span>
+      <div class="lrow-val">${fmtKz(f.netFee)}<small>${f.discountAmount > 0 ? 'base ' + fmtKz(f.baseFee) : 'por mês'}</small></div>
+      <div class="lrow-act">
+        <button type="button" class="btn small ghost" data-ficha="${esc(s.id)}">Ficha</button>
+        ${canEditFinance() ? `<button type="button" class="btn small" data-baixa="${esc(s.id)}">Dar baixa</button>` : ''}
+        ${canEditStudents() ? `<button type="button" class="btn small ghost" data-edit-aluno="${esc(s.id)}">Editar</button><button type="button" class="btn small danger" data-del-aluno="${esc(s.id)}">Apagar</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty"><b>Nenhum aluno encontrado</b>${canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}</div>`;
+
+  return `
+  <div class="vhead">
+    <div><span class="kicker">Cadastro e bolsas</span><h2>Alunos e Encarregados</h2></div>
+    <div class="vhead-r">${canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}</div>
+  </div>
+  <div class="filters">
+    <input class="inp" type="search" placeholder="Pesquisar aluno, turma ou bolsa..." value="${esc(S.search || '')}" data-search-alunos>
+    <select class="inp" data-filter-alunos-turma"><option value="">Todas as turmas</option>${turmas.map(tu => `<option value="${esc(tu)}" ${S.turmaAlunos === tu ? 'selected' : ''}>${esc(tu)}</option>`).join('')}</select>
+    <span class="sum-text"><b>${list.length}</b> alunos</span>
+  </div>
+  <div class="card list">${rows}</div>`;
+}
+
+function viewPagamentos() {
+  const monthOpts = monthOptions(shiftMonth(curMonthKey(), -12), shiftMonth(curMonthKey(), 2)).map(m => `<option value="${m}" ${S.payMonth === m ? 'selected' : ''}>${esc(mkLabel(m))}</option>`).join('');
+  let content = '';
+  if (S.payTab === 'lembretes') {
+    let rems = [...(DB.remindersList || [])];
+    if (S.payMonth) rems = rems.filter(r => r.monthKey === S.payMonth);
+    if (S.paySearch) { const q = S.paySearch.toLowerCase(); rems = rems.filter(r => [r.studentName, r.guardian, r.phone].join(' ').toLowerCase().includes(q)); }
+    const rows = rems.length ? rems.map(r => `<div class="lrow">
+      <div class="avatar">${esc(initials(r.studentName))}</div>
+      <div class="lrow-main"><b>${esc(r.studentName)}</b><div class="lrow-sub">${esc(r.guardian || 'Encarregado')} · ${esc(r.phone)} · Propina de ${esc(mkLabel(r.monthKey))}</div></div>
+      <div class="lrow-val">${fmtKz(r.amountDue)}<small>Enviado ${fmtDate(r.sentDate)}</small></div>
+      <div class="lrow-act">${studentById(r.studentId) ? `<button type="button" class="btn small ghost" data-cobrar="${esc(r.studentId)}">Reenviar</button>` : ''}</div>
+    </div>`).join('') : `<div class="empty"><b>Nenhum lembrete registado</b><p>Ao cobrar um encarregado ou usar a Fila WhatsApp, o registo aparece aqui.</p></div>`;
+    content = `<div class="filters">
+      <input class="inp" type="search" placeholder="Pesquisar aluno ou encarregado..." value="${esc(S.paySearch || '')}" data-search-pay>
+      <select class="inp" data-filter-pay-month"><option value="">Todos os meses</option>${monthOpts}</select>
+      <span class="sum-text"><b>${rems.length}</b> lembretes</span>
+    </div><div class="card list">${rows}</div>`;
+  } else {
+    let pays = [...DB.payments].sort((a, b) => b.date.localeCompare(a.date) || b.no.localeCompare(a.no));
+    if (S.payMonth) pays = pays.filter(p => p.monthKey === S.payMonth);
+    if (S.payMethod) pays = pays.filter(p => p.method === S.payMethod);
+    if (S.paySearch) { const q = S.paySearch.toLowerCase(); pays = pays.filter(p => [p.snap.name, p.snap.turma, p.no, p.method].join(' ').toLowerCase().includes(q)); }
+    const sum = pays.reduce((a, p) => a + p.amount, 0);
+    const rows = pays.length ? pays.map(p => `<div class="lrow">
+      <div class="avatar">${esc(initials(p.snap.name))}</div>
+      <div class="lrow-main"><b>${esc(p.snap.name)}</b><div class="lrow-sub"><span class="mono">${esc(p.no)}</span> · ${esc(mkLabel(p.monthKey))} · ${esc(p.method)}${p.lateFeeAmount > 0 ? ' · multa ' + fmtKz(p.lateFeeAmount) : ''}${(p.proof || p.hasProof) ? ' · Comprovativo' : ''}</div></div>
+      <div class="lrow-val">${fmtKz(p.amount)}<small>${fmtDate(p.date)}</small></div>
+      <div class="lrow-act">
+        <button type="button" class="btn small ghost" data-recibo="${esc(p.id)}">Recibo</button>
+        ${canEditFinance() ? `<button type="button" class="btn small danger" data-del-pay="${esc(p.id)}">Anular</button>` : ''}
+      </div>
+    </div>`).join('') : `<div class="empty"><b>Nenhum pagamento registado</b></div>`;
+    content = `<div class="filters">
+      <input class="inp" type="search" placeholder="Pesquisar recibo ou aluno..." value="${esc(S.paySearch || '')}" data-search-pay>
+      <select class="inp" data-filter-pay-month"><option value="">Todos os meses</option>${monthOpts}</select>
+      <select class="inp" data-filter-pay-method"><option value="">Todas as formas</option>${METHODS.map(m => `<option value="${esc(m)}" ${S.payMethod === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
+      <span class="sum-text"><b>${pays.length}</b> recibos · <b>${fmtKz(sum)}</b></span>
+    </div><div class="card list">${rows}</div>`;
+  }
+  return `
+  <div class="vhead">
+    <div><span class="kicker">Histórico</span><h2>Pagamentos e Cobranças</h2></div>
+    <div class="vhead-r">
+      <button type="button" class="btn ghost" data-act="queue-wa">Fila WhatsApp</button>
+      <button type="button" class="btn ghost" data-act="export-csv">Exportar CSV</button>
+    </div>
+  </div>
+  <div class="tabs-bar">
+    <button type="button" class="${S.payTab === 'recibos' ? 'active' : ''}" data-pay-tab="recibos">Recibos (${DB.payments.length})</button>
+    <button type="button" class="${S.payTab === 'lembretes' ? 'active' : ''}" data-pay-tab="lembretes">Histórico WhatsApp (${(DB.remindersList || []).length})</button>
+  </div>
+  ${content}`;
+}
+
+function viewCaixa() {
+  const mk = S.month || curMonthKey();
+  const cx = caixaTotals(mk);
+  let entries = [...cx.entries].sort((a, b) => b.date.localeCompare(a.date));
+  if (S.caixaKind) entries = entries.filter(e => e.kind === S.caixaKind);
+  if (S.caixaCat) entries = entries.filter(e => e.category === S.caixaCat);
+  if (S.caixaSearch) { const q = S.caixaSearch.toLowerCase(); entries = entries.filter(e => [e.description, e.category, e.studentName].join(' ').toLowerCase().includes(q)); }
+
+  const catTotals = [...INCOME_CATS, ...EXPENSE_CATS].map(cat => {
+    const sum = cx.entries.filter(e => e.category === cat).reduce((a, e) => a + e.amount, 0);
+    return { cat, sum, kind: EXPENSE_CATS.includes(cat) ? 'expense' : 'income' };
+  }).filter(x => x.sum > 0);
+  const maxCat = Math.max(1, ...catTotals.map(x => x.sum));
+
+  const rows = entries.length ? entries.map(e => `<div class="lrow">
+    <span class="st-tag ${e.kind === 'expense' ? 'st-err' : 'st-ok'}">${e.kind === 'expense' ? 'Saída' : 'Entrada'}</span>
+    <div class="lrow-main"><b>${esc(e.description)}</b><div class="lrow-sub">${esc(e.category)} · ${esc(e.method)}${e.studentName ? ' · ' + esc(e.studentName) : ''}</div></div>
+    <div class="lrow-val">${e.kind === 'expense' ? '− ' : '+ '}${fmtKz(e.amount)}<small>${fmtDate(e.date)}</small></div>
+    <div class="lrow-act">${canEditFinance() ? `<button type="button" class="btn small danger" data-del-ledger="${esc(e.id)}">Remover</button>` : ''}</div>
+  </div>`).join('') : `<div class="empty"><b>Sem lançamentos extras neste mês</b><p>Registe matrículas, uniformes, transporte ou despesas da escola.</p></div>`;
+
+  return `
+  <div class="vhead">
+    <div><span class="kicker">Livro de caixa</span><h2>Outras Taxas e Despesas</h2></div>
+    <div class="vhead-r">
+      <div class="mnav">
+        <button type="button" class="btn icon ghost" data-shift="-1">‹</button>
+        <span class="mlabel">${esc(mkLabel(mk))}</span>
+        <button type="button" class="btn icon ghost" data-shift="1">›</button>
+      </div>
+      <button type="button" class="btn ghost" data-act="export-ledger-csv">CSV Caixa</button>
+      <button type="button" class="btn ghost" data-act="monthly-pdf">Relatório PDF</button>
+      ${canEditFinance() ? '<button type="button" class="btn" data-act="novo-ledger">+ Lançamento</button>' : ''}
+    </div>
+  </div>
+  <div class="grid g-stats">
+    <div class="card stat"><div class="sublabel">Propinas recebidas</div><div class="num">${fmtKz(cx.propinas)}</div><div class="sub">Entradas de mensalidades</div></div>
+    <div class="card stat"><div class="sublabel">Outras receitas</div><div class="num">${fmtKz(cx.outrasReceitas)}</div><div class="sub">Matrículas, uniformes, etc.</div></div>
+    <div class="card stat"><div class="sublabel">Despesas</div><div class="num">${fmtKz(cx.despesas)}</div><div class="sub">Saídas operacionais</div></div>
+    <div class="card stat"><div class="sublabel">Saldo real do mês</div><div class="num">${fmtKz(cx.saldo)}</div><div class="sub">Entradas menos despesas</div></div>
+  </div>
+  <div class="grid g-duo">
+    <div class="card">
+      <div class="filters">
+        <input class="inp" type="search" placeholder="Pesquisar lançamento..." value="${esc(S.caixaSearch || '')}" data-search-caixa>
+        <select class="inp" data-filter-caixa-kind"><option value="">Entradas e saídas</option><option value="income" ${S.caixaKind === 'income' ? 'selected' : ''}>Outras receitas</option><option value="expense" ${S.caixaKind === 'expense' ? 'selected' : ''}>Despesas</option></select>
+      </div>
+      <div class="list">${rows}</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Resumo por categoria</h3></div>
+      ${catTotals.length ? catTotals.map(c => `<div class="prow"><div class="prow-h"><b>${esc(c.cat)}</b><span>${c.kind === 'expense' ? '− ' : '+ '}${fmtKz(c.sum)}</span></div><div class="progress"><i style="width:${Math.round(c.sum / maxCat * 100)}%"></i></div></div>`).join('') : '<p class="sublabel">Sem movimentos extras neste mês.</p>'}
+    </div>
+  </div>`;
+}
+
+function viewDefinicoes() {
+  const sc = DB.school;
+  const cs = cloudState();
+  const activeLogo = sc.logo || LOGO_URL;
+  const teamHtml = cs.user ? `
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <div class="logo-upload-row" style="justify-content:space-between">
+        <div>
+          <b>${esc(cs.user.displayName || cs.user.email)}</b>
+          <div class="sublabel">${esc(cs.user.email)} · Perfil: <b>${esc(ROLE_LABELS[cs.role] || cs.role)}</b></div>
+          <div class="sublabel">Código da escola: <span class="mono">${esc(cs.schoolId || '—')}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn small ghost" data-act="copy-school-id">Copiar código</button>
+          <button type="button" class="btn small ghost" data-act="cloud-sync">Sincronizar</button>
+          <button type="button" class="btn small ghost" data-act="cloud-migrate">Enviar dados locais</button>
+          <button type="button" class="btn small danger" data-act="cloud-logout">Sair</button>
+        </div>
+      </div>
+      ${isDirecaoRole() ? `
+        <div class="card" style="padding:14px;background:var(--bg2)">
+          <div class="card-h" style="margin-bottom:8px"><h3>Equipa e acessos</h3><span class="sublabel">Direção, Secretaria e Tesouraria</span></div>
+          <div class="fields3">
+            <div class="field"><label for="mem-uid">UID Google do colaborador</label><input id="mem-uid" placeholder="UID do utilizador"></div>
+            <div class="field"><label for="mem-name">Nome</label><input id="mem-name" placeholder="Ex.: Maria Paulo"></div>
+            <div class="field"><label for="mem-role">Função</label><select id="mem-role"><option value="secretaria">Secretaria</option><option value="tesouraria">Tesouraria</option><option value="direcao">Direção</option></select></div>
+          </div>
+          <button type="button" class="btn small" data-act="add-member">Adicionar à equipa</button>
+          ${(cs.members || []).length ? `<div class="list" style="margin-top:10px">${cs.members.map(m => `<div class="lrow" style="padding:8px"><div class="lrow-main"><b>${esc(m.displayName)}</b><div class="lrow-sub mono">${esc(m.uid)} · ${esc(ROLE_LABELS[m.role] || m.role)}</div></div><button type="button" class="btn small danger" data-del-member="${esc(m.uid)}">Remover</button></div>`).join('')}</div>` : ''}
+        </div>
+      ` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+        <div class="field" style="flex:1;min-width:200px;margin:0"><label for="join-school-id">Entrar noutra escola (código)</label><input id="join-school-id" placeholder="Cole o código da escola"></div>
+        <button type="button" class="btn small ghost" data-act="switch-school">Aceder</button>
+      </div>
+    </div>
+  ` : `
+    <p class="sublabel" style="margin-bottom:12px">Inicie sessão com Google para sincronizar alunos, pagamentos, caixa e equipa na nuvem entre vários telemóveis e computadores.</p>
+    <button type="button" class="btn" data-act="cloud-login">Entrar com Google</button>
+  `;
+
+  return `
+  <div class="vhead"><div><span class="kicker">Configuração</span><h2>Definições</h2></div></div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><h3>Conta na nuvem e equipa</h3><span class="st-tag ${cs.user ? 'st-ok' : 'st-pend'}">${cs.user ? 'Ligado' : 'Modo local'}</span></div>
+    ${teamHtml}
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><h3>Tema do sistema</h3></div>
+    <div class="theme-cards">
+      <button type="button" class="tcard" data-set-theme="dark"><div class="tcard-preview tp-dark"><span class="tp-bar" style="background:rgba(255,255,255,0.85)"></span><span class="tp-btn" style="background:#ffb300"></span></div><h3>Azul &amp; Dourado (Escuro)</h3><span class="tcard-foot" data-theme-label="dark">Selecionar</span></button>
+      <button type="button" class="tcard" data-set-theme="light"><div class="tcard-preview tp-light"><span class="tp-bar" style="background:#001b5e"></span><span class="tp-btn" style="background:#0057c8"></span></div><h3>Azul &amp; Dourado (Claro)</h3><span class="tcard-foot" data-theme-label="light">Selecionar</span></button>
+      <button type="button" class="tcard" data-set-theme="bw"><div class="tcard-preview tp-bw"><span class="tp-bar" style="background:#fff"></span><span class="tp-btn" style="background:#e5e5e5"></span></div><h3>Preto e Branco</h3><span class="tcard-foot" data-theme-label="bw">Selecionar</span></button>
+    </div>
+  </div>
+
+  <div class="grid g-duo">
+    <div class="card">
+      <div class="card-h"><h3>Escola, vencimento e multas</h3></div>
+      <div class="field">
+        <label>Logótipo nos recibos (guardado localmente)</label>
+        <div class="logo-upload-row">
+          <span class="logo-frame"><img src="${esc(activeLogo)}" alt="Logótipo" style="height:38px" referrerpolicy="no-referrer"></span>
+          <button type="button" class="btn small ghost" data-act="upload-logo">Alterar</button>
+          ${sc.logo ? '<button type="button" class="btn small ghost" data-act="reset-logo">Padrão</button>' : ''}
+          <input type="file" id="set-logo-file" accept="image/*" class="hidden">
+        </div>
+      </div>
+      <div class="field"><label for="set-name">Nome da escola</label><input id="set-name" value="${esc(sc.name)}"></div>
+      <div class="fields2">
+        <div class="field"><label for="set-wa">WhatsApp</label><input id="set-wa" value="${esc(sc.whatsapp || '')}"></div>
+        <div class="field"><label for="set-due">Dia de vencimento</label><input id="set-due" type="number" min="1" max="28" value="${esc(sc.dueDay || 5)}"></div>
+      </div>
+      <div class="fields2">
+        <div class="field"><label for="set-late-mode">Multa por atraso</label><select id="set-late-mode"><option value="none" ${sc.lateFeeMode === 'none' ? 'selected' : ''}>Sem multa</option><option value="percent" ${sc.lateFeeMode === 'percent' ? 'selected' : ''}>Percentagem (%)</option><option value="fixed" ${sc.lateFeeMode === 'fixed' ? 'selected' : ''}>Valor fixo (Kz)</option></select></div>
+        <div class="field"><label for="set-late-val">Valor da multa</label><input id="set-late-val" type="number" min="0" value="${esc(sc.lateFeeValue || 0)}"></div>
+      </div>
+      <div class="field"><label for="set-tpl">Modelo WhatsApp</label><textarea id="set-tpl" rows="4">${esc(sc.tpl || DEFAULT_TPL)}</textarea><span class="hint">{encarregado}, {aluno}, {turma}, {valor}, {mes}, {vencimento}, {escola}</span></div>
+      ${isDirecaoRole() ? '<button type="button" class="btn" data-act="save-school">Guardar alterações</button>' : '<p class="sublabel">Apenas o perfil Direção pode alterar as definições da escola.</p>'}
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>App instalável e backup</h3></div>
+      <div style="display:grid;gap:10px">
+        <button type="button" class="btn ghost hidden" data-act="pwa-install" data-pwa-btn>Instalar no ecrã inicial</button>
+        <button type="button" class="btn ghost" data-act="export-json">Exportar backup JSON</button>
+        <button type="button" class="btn ghost" data-act="import-json">Importar backup JSON</button>
+        <button type="button" class="btn ghost" data-act="export-csv">Exportar pagamentos CSV</button>
+        <button type="button" class="btn ghost" data-act="export-ledger-csv">Exportar caixa CSV</button>
+        <button type="button" class="btn ghost" data-act="load-demo">Carregar demonstração</button>
+        ${isDirecaoRole() ? '<button type="button" class="btn danger" data-act="wipe">Apagar dados locais</button>' : ''}
+      </div>
+      <input type="file" id="import-file" accept=".json" class="hidden">
+    </div>
+  </div>`;
+}
+
+/* ============ MODAIS ============ */
+function openModal(html, wide) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal';
+  wrap.innerHTML = `<div class="mcard${wide ? ' wide' : ''}">${html}</div>`;
+  wrap.addEventListener('click', e => { if (e.target === wrap) closeModal(); });
+  $('#modals').appendChild(wrap);
+}
+function closeModal() { $$('#modals .modal').forEach(m => m.remove()); }
+function openConfirmModal(title, message, confirmLabel, onConfirm) {
+  confirmCb = onConfirm;
+  openModal(`<div class="mhead"><h3>${esc(title)}</h3><button type="button" class="xbtn" data-close>×</button></div><div class="mbody"><p class="sublabel" style="font-size:14px;line-height:1.6">${esc(message)}</p></div><div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn" data-confirm-action>${esc(confirmLabel || 'Confirmar')}</button></div>`);
+}
+
+function modalNovoAluno(editId) {
+  const s = editId ? studentById(editId) : null;
+  openModal(`<div class="mhead"><h3>${s ? 'Editar aluno' : 'Novo aluno'}</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="field"><label for="a-name">Nome completo</label><input id="a-name" value="${esc(s?.name || '')}"></div>
+      <div class="fields2">
+        <div class="field"><label for="a-turma">Turma</label><input id="a-turma" value="${esc(s?.turma || '')}"></div>
+        <div class="field"><label for="a-fee">Propina base (Kz)</label><input id="a-fee" type="number" min="0" value="${esc(s?.fee ?? '')}"></div>
+      </div>
+      <div class="fields2">
+        <div class="field"><label for="a-guard">Encarregado</label><input id="a-guard" value="${esc(s?.guardian || '')}"></div>
+        <div class="field"><label for="a-wa">WhatsApp</label><input id="a-wa" value="${esc(s?.whatsapp || '')}"></div>
+      </div>
+      <div class="fields2">
+        <div class="field"><label for="a-disc-type">Desconto ou bolsa</label><select id="a-disc-type"><option value="none" ${(s?.discountType || 'none') === 'none' ? 'selected' : ''}>Sem desconto</option><option value="percent" ${s?.discountType === 'percent' ? 'selected' : ''}>Percentagem (%)</option><option value="fixed" ${s?.discountType === 'fixed' ? 'selected' : ''}>Valor fixo (Kz)</option><option value="exempt" ${s?.discountType === 'exempt' ? 'selected' : ''}>Isento / Bolsa 100%</option></select></div>
+        <div class="field"><label for="a-disc-val">Valor do desconto</label><input id="a-disc-val" type="number" min="0" value="${esc(s?.discountValue ?? 0)}"></div>
+      </div>
+      <div class="field"><label for="a-reason">Motivo (opcional)</label><input id="a-reason" value="${esc(s?.scholarshipReason || '')}" placeholder="Ex.: Irmãos, Bolsa mérito"></div>
+    </div>
+    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn" data-save-aluno="${esc(editId || '')}">Guardar</button></div>`);
+}
+
+function modalBaixa(sid, forcedMonth) {
+  const st = studentById(sid); if (!st) return;
+  const mk = forcedMonth || S.month || curMonthKey();
+  const f = calcFeeDetails(st, mk);
+  baixaMethod = 'Dinheiro'; tempProof = null;
+  openModal(`<div class="mhead"><h3>Dar baixa — ${esc(st.name)}</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="field"><label for="b-month">Propina referente a</label><select id="b-month">${monthOptions(shiftMonth(curMonthKey(), -6), shiftMonth(curMonthKey(), 3)).map(m => `<option value="${m}" ${m === mk ? 'selected' : ''}>${esc(mkLabel(m))}</option>`).join('')}</select></div>
+      <div class="fee-box" id="b-fee-box">
+        <div><span>Propina base</span><b>${fmtKz(f.baseFee)}</b></div>
+        ${f.discountAmount > 0 ? `<div><span>Desconto / bolsa</span><b>− ${fmtKz(f.discountAmount)}</b></div>` : ''}
+        ${f.lateFeeAmount > 0 ? `<div><span>Multa por atraso</span><b>+ ${fmtKz(f.lateFeeAmount)}</b></div>` : ''}
+        ${f.paid > 0 ? `<div><span>Já pago</span><b>− ${fmtKz(f.paid)}</b></div>` : ''}
+        <div class="fee-total"><span>Total em falta</span><b>${fmtKz(f.falta || f.totalDue)}</b></div>
+      </div>
+      <div class="fields2">
+        <div class="field"><label for="b-amount">Valor recebido (Kz)</label><input id="b-amount" type="number" min="1" value="${esc(f.falta || f.totalDue)}"></div>
+        <div class="field"><label for="b-date">Data</label><input id="b-date" type="date" value="${todayISO()}"></div>
+      </div>
+      <div class="field"><label>Forma de pagamento</label><div class="chips" id="b-methods">${METHODS.map(m => `<button type="button" class="chip ${m === 'Dinheiro' ? 'active' : ''}" data-method="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
+      <div class="field"><label for="b-note">Nota (opcional)</label><input id="b-note"></div>
+      <div class="field"><label>Comprovativo (guardado localmente)</label><div class="proofbox" id="b-proof-box">Clique para anexar foto</div><input type="file" id="b-proof" accept="image/*" class="hidden"><div id="b-thumb" class="hidden thumb-row"></div></div>
+    </div>
+    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn" data-confirm-baixa="${esc(st.id)}">Confirmar</button></div>`);
+}
+
+function modalFichaAluno(sid, year) {
+  const st = studentById(sid); if (!st) return;
+  const yr = year || S.fichaYear || new Date().getFullYear();
+  S.fichaYear = yr;
+  const dl = discountLabel(st);
+  const cells = MONTHS.map((mName, idx) => {
+    const mk = `${yr}-${pad(idx + 1)}`;
+    const f = calcFeeDetails(st, mk);
+    const sm = statusMeta(f.status);
+    return `<div class="stmt-cell">
+      <div class="stmt-cell-top"><b>${mName.slice(0, 3)}</b><span class="st-tag ${sm.cls}" style="font-size:10.5px;padding:2px 7px">${sm.lbl}</span></div>
+      <div class="val">Pago: ${fmtKz(f.paid)}</div>
+      <div class="val">${f.falta > 0 ? 'Falta: ' + fmtKz(f.falta) : (f.status === 'isento' ? 'Isento' : 'Liquidado')}</div>
+      ${f.falta > 0 && canEditFinance() ? `<button type="button" class="btn small" style="margin-top:4px;min-height:28px;font-size:11.5px" data-baixa-month="${esc(mk)}" data-baixa-sid="${esc(st.id)}">Pagar</button>` : ''}
+    </div>`;
+  }).join('');
+  const totalPaidYear = DB.payments.filter(p => p.studentId === st.id && p.monthKey.startsWith(yr + '-')).reduce((a, p) => a + p.amount, 0);
+  openModal(`<div class="mhead"><h3>Ficha do Aluno — ${esc(st.name)}</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="fee-box">
+        <div><span>Turma / Encarregado</span><b>${esc(st.turma)} · ${esc(st.guardian || '—')}</b></div>
+        <div><span>WhatsApp</span><b>${esc(st.whatsapp || '—')}</b></div>
+        <div><span>Propina base</span><b>${fmtKz(st.fee)}</b></div>
+        ${dl ? `<div><span>Benefício</span><b>${esc(dl)}${st.scholarshipReason ? ' (' + esc(st.scholarshipReason) + ')' : ''}</b></div>` : ''}
+        <div class="fee-total"><span>Total pago em ${yr}</span><b>${fmtKz(totalPaidYear)}</b></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h4 style="font-size:14.5px">Extrato anual ${yr}</h4>
+        <div class="mnav">
+          <button type="button" class="btn icon ghost" data-ficha-year="${yr - 1}" data-ficha-sid="${esc(st.id)}">‹</button>
+          <span class="mlabel" style="min-width:68px">${yr}</span>
+          <button type="button" class="btn icon ghost" data-ficha-year="${yr + 1}" data-ficha-sid="${esc(st.id)}">›</button>
+        </div>
+      </div>
+      <div class="stmt-grid">${cells}</div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn ghost" data-declaracao-pdf="${esc(st.id)}" data-decl-year="${yr}">Declaração PDF</button>
+      ${st.whatsapp ? `<button type="button" class="btn ghost" data-cobrar="${esc(st.id)}">Cobrar WhatsApp</button>` : ''}
+      <button type="button" class="btn" data-close>Fechar</button>
+    </div>`, true);
+}
+
+function modalCobrar(sid) {
+  const st = studentById(sid); if (!st || !st.whatsapp) { toast('Aluno sem WhatsApp registado', true); return; }
+  const mk = S.month || curMonthKey();
+  const f = calcFeeDetails(st, mk);
+  const msg = reminderMsg(st, mk, f.falta || f.totalDue);
+  const url = waLink(st.whatsapp, msg);
+  openModal(`<div class="mhead"><h3>Cobrança por WhatsApp</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <p class="sublabel" style="margin-bottom:10px">Destinatário: <b style="color:var(--text)">${esc(st.guardian || st.name)}</b> · ${esc(st.whatsapp)}</p>
+      <div class="field"><label>Mensagem</label><textarea id="wa-preview" rows="5">${esc(msg)}</textarea></div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn ghost" data-close>Fechar</button>
+      <button type="button" class="btn ghost" data-copy-wa>Copiar</button>
+      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" id="wa-send-link" data-log-rem-sid="${esc(st.id)}" data-log-rem-amt="${f.falta || f.totalDue}">Abrir WhatsApp</a>
+    </div>`);
+}
+
+function openQueueModal() {
+  const mk = S.month || curMonthKey();
+  const t = monthTotals(mk);
+  const list = t.pend.filter(x => x.s.whatsapp);
+  if (!list.length) { toast('Nenhum pendente com WhatsApp neste mês'); return; }
+  queueState = { list, idx: 0, mk };
+  renderQueueModal();
+}
+function renderQueueModal() {
+  closeModal();
+  const { list, idx, mk } = queueState;
+  const item = list[idx]; if (!item) return;
+  const st = item.s;
+  const rems = remindersFor(st.id, mk);
+  const msg = reminderMsg(st, mk, item.falta);
+  const url = waLink(st.whatsapp, msg);
+  openModal(`<div class="mhead"><h3>Fila de cobrança (${idx + 1} / ${list.length})</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="fee-box">
+        <div><span>Aluno</span><b>${esc(st.name)} (${esc(st.turma)})</b></div>
+        <div><span>Encarregado</span><b>${esc(st.guardian || '—')} · ${esc(st.whatsapp)}</b></div>
+        <div><span>Valor em falta</span><b>${fmtKz(item.falta)}</b></div>
+        <div><span>Cobranças neste mês</span><b>${rems.length ? rems.length + '× (última ' + fmtDate(rems[0].sentDate) + ')' : 'Ainda não cobrado'}</b></div>
+      </div>
+      <div class="field"><label>Mensagem</label><textarea id="wa-preview" rows="4">${esc(msg)}</textarea></div>
+    </div>
+    <div class="mfoot" style="justify-content:space-between">
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn small ghost" data-q-nav="-1" ${idx === 0 ? 'disabled' : ''}>‹ Anterior</button>
+        <button type="button" class="btn small ghost" data-q-nav="1" ${idx === list.length - 1 ? 'disabled' : ''}>Próximo ›</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn small ghost" data-q-mark>Marcar enviado</button>
+        <a class="btn small" href="${esc(url)}" target="_blank" rel="noopener noreferrer" id="wa-send-link" data-log-rem-sid="${esc(st.id)}" data-log-rem-amt="${item.falta}" data-q-advance="1">Abrir WhatsApp</a>
+      </div>
+    </div>`);
+}
+
+function modalLedger() {
+  const sts = activeStudents();
+  openModal(`<div class="mhead"><h3>Novo lançamento de caixa</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="fields2">
+        <div class="field"><label for="l-kind">Tipo</label><select id="l-kind"><option value="income">Outra receita (entrada)</option><option value="expense">Despesa (saída)</option></select></div>
+        <div class="field"><label for="l-cat">Categoria</label><select id="l-cat">${INCOME_CATS.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label for="l-desc">Descrição</label><input id="l-desc" placeholder="Ex.: Matrícula anual / Fatura energia"></div>
+      <div class="fields2">
+        <div class="field"><label for="l-amount">Valor (Kz)</label><input id="l-amount" type="number" min="1"></div>
+        <div class="field"><label for="l-date">Data</label><input id="l-date" type="date" value="${todayISO()}"></div>
+      </div>
+      <div class="fields2">
+        <div class="field"><label for="l-method">Forma</label><select id="l-method">${METHODS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}</select></div>
+        <div class="field"><label for="l-student">Aluno (opcional)</label><select id="l-student"><option value="">Nenhum</option>${sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="field"><label for="l-note">Nota (opcional)</label><input id="l-note"></div>
+    </div>
+    <div class="mfoot"><button type="button" class="btn ghost" data-close>Cancelar</button><button type="button" class="btn" data-save-ledger>Guardar</button></div>`);
+}
+
+function showRecibo(pid) {
+  const p = paymentById(pid); if (!p) return;
+  const sc = DB.school, logoSrc = sc.logo || LOGO_URL;
+  openModal(`<div class="mhead"><h3>Recibo <span class="mono">${esc(p.no)}</span></h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <div class="rpaper" id="recibo-paper">
+        <div class="rp-head">
+          <div class="logo-frame rcpt"><img src="${esc(logoSrc)}" alt="${esc(sc.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none'"></div>
+          <div class="rp-school">${esc(sc.name)}</div>
+          <div class="rp-slogan">Gestão de Propinas · Educação em Primeiro Lugar</div>
+          <div class="rp-title">RECIBO DE PROPINA</div>
+        </div>
+        <dl class="rp-rows">
+          <div><dt>Número</dt><dd class="mono">${esc(p.no)}</dd></div>
+          <div><dt>Data</dt><dd>${esc(fmtDate(p.date))}</dd></div>
+          <div><dt>Aluno(a)</dt><dd>${esc(p.snap.name)}</dd></div>
+          <div><dt>Turma</dt><dd>${esc(p.snap.turma)}</dd></div>
+          <div><dt>Encarregado</dt><dd>${esc(p.snap.guardian || '—')}</dd></div>
+          <div><dt>Referente a</dt><dd>${esc(mkLabel(p.monthKey))}</dd></div>
+          <div><dt>Propina base</dt><dd>${fmtKz(p.baseFee ?? p.snap.fee)}</dd></div>
+          ${p.discountAmount > 0 ? `<div><dt>Desconto / bolsa</dt><dd>− ${fmtKz(p.discountAmount)}</dd></div>` : ''}
+          ${p.lateFeeAmount > 0 ? `<div><dt>Multa por atraso</dt><dd>+ ${fmtKz(p.lateFeeAmount)}</dd></div>` : ''}
+          <div><dt>Forma</dt><dd>${esc(p.method)}</dd></div>
+          ${p.note ? `<div><dt>Nota</dt><dd>${esc(p.note)}</dd></div>` : ''}
+        </dl>
+        <div class="rp-total"><span>Valor recebido</span><b>${fmtKz(p.amount)}</b></div>
+        ${p.proof ? `<div class="rp-proof-preview"><small>Comprovativo anexado</small><img src="${esc(p.proof)}" alt="Comprovativo"></div>` : ''}
+        <div class="rp-foot">Emitido via Gestão de Propinas · Educação em Primeiro Lugar</div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn ghost" data-print-recibo>Imprimir</button>
+      <button type="button" class="btn ghost" data-png-recibo="${esc(p.id)}">PNG</button>
+      <button type="button" class="btn ghost" data-pdf-recibo="${esc(p.id)}">PDF</button>
+      <button type="button" class="btn" data-close>Fechar</button>
+    </div>`);
+}
+
+function downloadReceiptPNG(p) {
+  const isBW = document.documentElement.getAttribute('data-theme') === 'bw';
+  const primary = isBW ? '#000' : '#001b5e', accent = isBW ? '#333' : '#ffb300';
+  const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 960;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 720, 960);
+  ctx.fillStyle = primary; ctx.fillRect(0, 0, 720, 16);
+  ctx.fillStyle = accent; ctx.fillRect(0, 16, 720, 6);
+  ctx.fillStyle = primary; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(DB.school.name || 'Gestão de Propinas', 360, 82);
+  ctx.fillStyle = '#5c6c87'; ctx.font = '18px sans-serif';
+  ctx.fillText('Gestão de Propinas · Educação em Primeiro Lugar', 360, 114);
+  ctx.fillStyle = primary; ctx.fillRect(210, 138, 300, 44);
+  ctx.fillStyle = isBW ? '#fff' : accent; ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('RECIBO DE PROPINA', 360, 167);
+  const rows = [
+    ['Número', p.no], ['Data', fmtDate(p.date)], ['Aluno(a)', p.snap.name], ['Turma', p.snap.turma],
+    ['Encarregado', p.snap.guardian || '—'], ['Referente a', mkLabel(p.monthKey)],
+    ['Propina base', fmtKz(p.baseFee ?? p.snap.fee)],
+    ...(p.discountAmount > 0 ? [['Desconto/Bolsa', '− ' + fmtKz(p.discountAmount)]] : []),
+    ...(p.lateFeeAmount > 0 ? [['Multa atraso', '+ ' + fmtKz(p.lateFeeAmount)]] : []),
+    ['Forma', p.method]
+  ];
+  let y = 250;
+  rows.forEach(([k, v]) => {
+    ctx.textAlign = 'left'; ctx.fillStyle = '#5c6c87'; ctx.font = '19px sans-serif'; ctx.fillText(k, 70, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = primary; ctx.font = 'bold 20px sans-serif'; ctx.fillText(String(v), 650, y);
+    y += 50;
+  });
+  ctx.strokeStyle = primary; ctx.lineWidth = 3; ctx.strokeRect(64, y + 12, 592, 88);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#5c6c87'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('VALOR RECEBIDO', 90, y + 63);
+  ctx.textAlign = 'right'; ctx.fillStyle = primary; ctx.font = 'bold 34px sans-serif'; ctx.fillText(fmtKz(p.amount), 630, y + 66);
+  canvas.toBlob(b => {
+    if (!b) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = p.no + '.png';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    toast('PNG descarregado');
+  }, 'image/png');
+}
+
+function generateMonthlyReportPDF() {
+  const mk = S.month || curMonthKey();
+  const t = monthTotals(mk);
+  const cx = caixaTotals(mk);
+  if (!window.jspdf || window.__nojspdf) {
+    toast('jsPDF indisponível offline. Use a impressão do navegador.', true);
+    return;
+  }
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ format: 'a4', unit: 'mm' });
+    const isBW = document.documentElement.getAttribute('data-theme') === 'bw';
+    doc.setFillColor(isBW ? 0 : 0, isBW ? 0 : 27, isBW ? 0 : 94);
+    doc.rect(0, 0, 210, 28, 'F');
+    if (!isBW) { doc.setFillColor(255, 179, 0); doc.rect(0, 28, 210, 2.5, 'F'); }
+    doc.setTextColor(255, 255, 255); doc.setFontSize(17);
+    doc.text(DB.school.name || 'Gestão de Propinas', 16, 14);
+    doc.setFontSize(10.5); doc.text('Relatório Mensal de Propinas e Caixa — ' + mkLabel(mk), 16, 22);
+
+    doc.setTextColor(0, 27, 94); doc.setFontSize(12);
+    doc.text('Resumo Financeiro', 16, 42);
+    doc.setTextColor(30, 30, 30); doc.setFontSize(10.5);
+    const kpis = [
+      ['Previsto (c/ descontos e multas)', fmtKz(t.previsto)],
+      ['Propinas recebidas', `${fmtKz(t.pago)} (${t.taxa}%)`],
+      ['Em falta', `${fmtKz(t.falta)} (${t.pend.length} pendentes)`],
+      ['Outras receitas (matrículas, uniformes...)', fmtKz(cx.outrasReceitas)],
+      ['Despesas operacionais', fmtKz(cx.despesas)],
+      ['Saldo real do mês', fmtKz(cx.saldo)]
+    ];
+    let y = 51;
+    kpis.forEach(([k, v]) => {
+      doc.text(k, 18, y); doc.text(v, 192, y, { align: 'right' }); y += 7.5;
+    });
+
+    y += 6; doc.setTextColor(0, 27, 94); doc.setFontSize(12); doc.text('Formas de Pagamento', 16, y); y += 8;
+    doc.setTextColor(30, 30, 30); doc.setFontSize(10);
+    METHODS.forEach(m => {
+      const v = t.pays.filter(p => p.method === m).reduce((a, p) => a + p.amount, 0);
+      doc.text(m, 18, y); doc.text(fmtKz(v), 192, y, { align: 'right' }); y += 6.5;
+    });
+
+    y += 6; doc.setTextColor(0, 27, 94); doc.setFontSize(12); doc.text('Alunos Pendentes (' + t.pend.length + ')', 16, y); y += 8;
+    doc.setTextColor(30, 30, 30); doc.setFontSize(9.5);
+    if (!t.pend.length) {
+      doc.text('Sem pendentes neste mês.', 18, y);
+    } else {
+      t.pend.slice(0, 24).forEach(x => {
+        if (y > 272) { doc.addPage(); y = 20; }
+        doc.text(`${x.s.name} (${x.s.turma}) — ${statusMeta(x.status).lbl}`, 18, y);
+        doc.text(fmtKz(x.falta), 192, y, { align: 'right' });
+        y += 6;
+      });
+    }
+    doc.setFontSize(8.5); doc.setTextColor(110, 110, 110);
+    doc.text('Emitido via Gestão de Propinas · ' + fmtDate(todayISO()), 105, 289, { align: 'center' });
+    doc.save(`relatorio-${mk}.pdf`);
+    toast('Relatório PDF descarregado');
+  } catch (err) {
+    toast('Erro ao gerar relatório PDF', true);
+  }
+}
+
+function generateDeclaracaoPDF(sid, yr) {
+  const st = studentById(sid); if (!st) return;
+  if (!window.jspdf || window.__nojspdf) { toast('jsPDF indisponível offline', true); return; }
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ format: 'a4', unit: 'mm' });
+    doc.setFillColor(0, 27, 94); doc.rect(0, 0, 210, 26, 'F');
+    doc.setFillColor(255, 179, 0); doc.rect(0, 26, 210, 2.5, 'F');
+    doc.setTextColor(255, 255, 255); doc.setFontSize(16);
+    doc.text(DB.school.name || 'Gestão de Propinas', 16, 15);
+    doc.setFontSize(10); doc.text('Extrato Anual e Situação de Propinas — ' + yr, 16, 22);
+
+    doc.setTextColor(0, 0, 0); doc.setFontSize(11);
+    doc.text('Aluno(a): ' + st.name, 16, 40);
+    doc.text('Turma: ' + st.turma + ' | Encarregado: ' + (st.guardian || '—'), 16, 47);
+    const dl = discountLabel(st);
+    if (dl) doc.text('Regime: ' + dl, 16, 54);
+
+    let y = 66; let owedTotal = 0; let paidTotal = 0;
+    doc.setFontSize(9.5); doc.setTextColor(0, 27, 94);
+    doc.text('Mês', 18, y); doc.text('Estado', 75, y); doc.text('Pago', 135, y, { align: 'right' }); doc.text('Em falta', 190, y, { align: 'right' });
+    y += 3; doc.line(16, y, 194, y); y += 6;
+    doc.setTextColor(30, 30, 30);
+    MONTHS.forEach((mName, idx) => {
+      const f = calcFeeDetails(st, `${yr}-${pad(idx + 1)}`);
+      owedTotal += f.falta; paidTotal += f.paid;
+      doc.text(mName, 18, y);
+      doc.text(statusMeta(f.status).lbl, 75, y);
+      doc.text(fmtKz(f.paid), 135, y, { align: 'right' });
+      doc.text(fmtKz(f.falta), 190, y, { align: 'right' });
+      y += 7;
+    });
+    y += 6; doc.setFontSize(11); doc.setTextColor(0, 27, 94);
+    doc.text(`Total pago em ${yr}: ${fmtKz(paidTotal)} | Total em falta: ${fmtKz(owedTotal)}`, 16, y);
+    y += 14; doc.setFontSize(10); doc.setTextColor(40, 40, 40);
+    doc.text(owedTotal === 0 ? `Declara-se que o(a) aluno(a) se encontra com as propinas regularizadas relativamente ao período vencido de ${yr}.` : `Constam valores pendentes no extrato acima que carecem de regularização.`, 16, y, { maxWidth: 178 });
+    doc.save(`extrato-${st.name.replace(/\s+/g, '_')}-${yr}.pdf`);
+    toast('Declaração/Extrato PDF descarregado');
+  } catch (err) { toast('Erro ao gerar declaração', true); }
+}
+
+/* ============ EVENTOS ============ */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act],[data-nav],[data-shift],[data-baixa],[data-baixa-month],[data-cobrar],[data-ficha],[data-ficha-year],[data-edit-aluno],[data-del-aluno],[data-del-pay],[data-del-ledger],[data-del-member],[data-recibo],[data-filter-turma],[data-pay-tab],[data-method],[data-close],[data-save-aluno],[data-save-ledger],[data-confirm-baixa],[data-print-recibo],[data-pdf-recibo],[data-png-recibo],[data-declaracao-pdf],[data-set-theme],[data-slide],[data-confirm-action],[data-copy-wa],[data-q-nav],[data-q-mark],[data-log-rem-sid],#slidePrev,#slideNext,#b-proof-box');
+  if (!t) return;
+
+  if (t.dataset.logRemSid) {
+    const st = studentById(t.dataset.logRemSid);
+    if (st) logReminder(st, S.month || curMonthKey(), Number(t.dataset.logRemAmt) || 0);
+    if (t.dataset.qAdvance) {
+      setTimeout(() => {
+        if (queueState.idx < queueState.list.length - 1) { queueState.idx++; renderQueueModal(); }
+        else { closeModal(); render(true); toast('Fila concluída!'); }
+      }, 250);
+    }
+    return;
+  }
+
+  if (t.dataset.setTheme) { applyTheme(t.dataset.setTheme, false); return; }
+  if (t.id === 'slidePrev') { goSlide(slideIdx - 1, true); return; }
+  if (t.id === 'slideNext') { goSlide(slideIdx + 1, true); return; }
+  if (t.dataset.slide !== undefined) { goSlide(Number(t.dataset.slide), true); return; }
+  if (t.id === 'b-proof-box') { $('#b-proof')?.click(); return; }
+
+  const act = t.dataset.act;
+  if (act === 'scroll-top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (act === 'cycle-theme') { cycleTheme(); return; }
+  if (act === 'enter') { enterApp(false); return; }
+  if (act === 'demo') { enterApp(true); return; }
+  if (act === 'landing') { goLanding(); return; }
+  if (act === 'novo-aluno') { modalNovoAluno(); return; }
+  if (act === 'novo-ledger') { modalLedger(); return; }
+  if (act === 'queue-wa') { openQueueModal(); return; }
+  if (act === 'monthly-pdf') { generateMonthlyReportPDF(); return; }
+  if (act === 'upload-logo') { $('#set-logo-file')?.click(); return; }
+  if (act === 'reset-logo') { DB.school.logo = null; saveDB(); render(true); toast('Logótipo padrão reposto'); return; }
+  if (act === 'pwa-install') {
+    const p = window.GPPWA?.getState?.();
+    if (p?.isInstallable) { window.GPPWA.install(); }
+    else if (p?.isIOS) {
+      openModal(`<div class="mhead"><h3>Instalar no iPhone / iPad</h3><button type="button" class="xbtn" data-close>×</button></div><div class="mbody"><p style="line-height:1.7">1. Toque no botão <b>Partilhar</b> na barra do Safari.<br>2. Desloque para baixo e toque em <b>Adicionar ao ecrã principal</b>.</p></div><div class="mfoot"><button type="button" class="btn" data-close>Entendi</button></div>`);
+    }
+    return;
+  }
+  if (act === 'cloud-login') {
+    try { await window.GPCloud.signInGoogle(); toast('Sessão iniciada com Google'); }
+    catch (err) { toast('Não foi possível iniciar sessão', true); }
+    return;
+  }
+  if (act === 'cloud-logout') { await window.GPCloud.logout(); toast('Sessão terminada'); return; }
+  if (act === 'cloud-sync') {
+    try { await window.GPCloud.pullAll(); toast('Dados sincronizados'); }
+    catch (err) { toast('Erro ao sincronizar', true); }
+    return;
+  }
+  if (act === 'cloud-migrate') {
+    openConfirmModal('Enviar dados locais', 'Enviar os alunos, pagamentos, caixa e lembretes deste aparelho para a sua escola na nuvem?', 'Enviar', async () => {
+      try { const n = await window.GPCloud.migrateLocalToCloud(DB); toast(`${n} registos sincronizados na nuvem`); }
+      catch (err) { toast('Erro ao migrar dados', true); }
+    });
+    return;
+  }
+  if (act === 'copy-school-id') {
+    const id = cloudState().schoolId || '';
+    navigator.clipboard?.writeText(id).then(() => toast('Código copiado')).catch(() => toast(id));
+    return;
+  }
+  if (act === 'add-member') {
+    const mid = $('#mem-uid')?.value.trim(), name = $('#mem-name')?.value.trim(), role = $('#mem-role')?.value;
+    if (!mid) { toast('Informe o UID Google do colaborador', true); return; }
+    try { await window.GPCloud.addMember(mid, name, role); toast('Membro adicionado'); }
+    catch (err) { toast('Erro ao adicionar membro', true); }
+    return;
+  }
+  if (act === 'switch-school') {
+    const id = $('#join-school-id')?.value.trim();
+    if (!id) { toast('Cole o código da escola', true); return; }
+    try { await window.GPCloud.switchSchool(id); toast('Escola alterada'); }
+    catch (err) { toast('Sem acesso a essa escola', true); }
+    return;
+  }
+  if (act === 'save-school') {
+    DB.school.name = $('#set-name')?.value.trim() || DB.school.name;
+    DB.school.whatsapp = $('#set-wa')?.value.trim() || '';
+    DB.school.dueDay = Math.min(28, Math.max(1, Number($('#set-due')?.value) || 5));
+    DB.school.lateFeeMode = $('#set-late-mode')?.value || 'none';
+    DB.school.lateFeeValue = Math.max(0, Number($('#set-late-val')?.value) || 0);
+    DB.school.tpl = $('#set-tpl')?.value || DEFAULT_TPL;
+    saveDB();
+    if (isSignedInCloud()) window.GPCloud.saveSchool(DB.school).catch(() => {});
+    render(true); toast('Definições guardadas');
+    return;
+  }
+  if (act === 'export-csv') {
+    downloadFile('pagamentos-' + todayISO() + '.csv', 'text/csv;charset=utf-8', paymentsCSV([...DB.payments].sort((a, b) => b.date.localeCompare(a.date))));
+    toast('CSV exportado'); return;
+  }
+  if (act === 'export-ledger-csv') {
+    downloadFile('caixa-' + todayISO() + '.csv', 'text/csv;charset=utf-8', ledgerCSV([...DB.ledger].sort((a, b) => b.date.localeCompare(a.date))));
+    toast('CSV de caixa exportado'); return;
+  }
+  if (act === 'export-json') {
+    downloadFile('gestao-propinas-backup-' + todayISO() + '.json', 'application/json', JSON.stringify(DB, null, 2));
+    toast('Backup exportado'); return;
+  }
+  if (act === 'import-json') { $('#import-file')?.click(); return; }
+  if (act === 'load-demo') {
+    openConfirmModal('Carregar demonstração', 'Substituir os dados locais pelos dados de exemplo?', 'Carregar', () => { seedDemo(); saveDB(); render(true); toast('Demonstração carregada'); });
+    return;
+  }
+  if (act === 'wipe') {
+    openConfirmModal('Apagar dados locais', 'Apagar todos os registos guardados neste aparelho?', 'Apagar tudo', () => { DB = defaultDB(); saveDB(); render(true); toast('Dados apagados'); });
+    return;
+  }
+
+  if (t.dataset.nav) { navTo(t.dataset.nav); return; }
+  if (t.dataset.shift) { S.month = shiftMonth(S.month || curMonthKey(), Number(t.dataset.shift)); lastNavAnim = Number(t.dataset.shift) > 0 ? 'anim-right' : 'anim-left'; render(); return; }
+  if (t.dataset.filterTurma !== undefined) { S.turmaA = t.dataset.filterTurma; render(true); return; }
+  if (t.dataset.payTab) { S.payTab = t.dataset.payTab; render(true); return; }
+  if (t.dataset.baixa) { modalBaixa(t.dataset.baixa); return; }
+  if (t.dataset.baixaMonth) { closeModal(); modalBaixa(t.dataset.baixaSid, t.dataset.baixaMonth); return; }
+  if (t.dataset.ficha) { modalFichaAluno(t.dataset.ficha); return; }
+  if (t.dataset.fichaYear) { closeModal(); modalFichaAluno(t.dataset.fichaSid, Number(t.dataset.fichaYear)); return; }
+  if (t.dataset.declaracaoPdf) { generateDeclaracaoPDF(t.dataset.declaracaoPdf, Number(t.dataset.declYear)); return; }
+  if (t.dataset.cobrar) { modalCobrar(t.dataset.cobrar); return; }
+  if (t.dataset.qNav) { queueState.idx = Math.max(0, Math.min(queueState.list.length - 1, queueState.idx + Number(t.dataset.qNav))); renderQueueModal(); return; }
+  if (t.dataset.qMark !== undefined) {
+    const it = queueState.list[queueState.idx];
+    if (it) logReminder(it.s, queueState.mk, it.falta);
+    toast('Cobrança registada');
+    if (queueState.idx < queueState.list.length - 1) { queueState.idx++; renderQueueModal(); }
+    else { closeModal(); render(true); }
+    return;
+  }
+  if (t.dataset.editAluno) { modalNovoAluno(t.dataset.editAluno); return; }
+  if (t.dataset.delAluno) {
+    const s = studentById(t.dataset.delAluno); if (!s) return;
+    openConfirmModal('Remover aluno', `Remover ${s.name}?`, 'Remover', () => {
+      s.active = false; saveDB();
+      if (isSignedInCloud()) window.GPCloud.upsertStudent(s, false).catch(() => {});
+      render(true); toast('Aluno removido');
+    });
+    return;
+  }
+  if (t.dataset.delPay) {
+    const p = paymentById(t.dataset.delPay); if (!p) return;
+    openConfirmModal('Anular recibo', `Anular o recibo ${p.no} (${fmtKz(p.amount)})?`, 'Anular', () => {
+      DB.payments = DB.payments.filter(x => x.id !== p.id); saveDB();
+      if (isSignedInCloud()) window.GPCloud.removePayment(p.id).catch(() => {});
+      render(true); toast('Recibo anulado');
+    });
+    return;
+  }
+  if (t.dataset.delLedger) {
+    const id = t.dataset.delLedger;
+    openConfirmModal('Remover lançamento', 'Remover este movimento do livro de caixa?', 'Remover', () => {
+      DB.ledger = DB.ledger.filter(x => x.id !== id); saveDB();
+      if (isSignedInCloud()) window.GPCloud.removeLedgerEntry(id).catch(() => {});
+      render(true); toast('Removido');
+    });
+    return;
+  }
+  if (t.dataset.delMember) {
+    const mid = t.dataset.delMember;
+    openConfirmModal('Remover membro', 'Revogar o acesso deste colaborador à escola?', 'Remover', async () => {
+      try { await window.GPCloud.removeMember(mid); toast('Acesso revogado'); }
+      catch (err) { toast('Erro ao remover', true); }
+    });
+    return;
+  }
+  if (t.dataset.recibo) { showRecibo(t.dataset.recibo); return; }
+  if (t.dataset.close !== undefined) { closeModal(); return; }
+  if (t.dataset.confirmAction !== undefined) { const cb = confirmCb; confirmCb = null; closeModal(); if (cb) cb(); return; }
+  if (t.dataset.copyWa !== undefined) {
+    navigator.clipboard?.writeText($('#wa-preview')?.value || '').then(() => toast('Mensagem copiada')).catch(() => toast('Copie manualmente', true));
+    return;
+  }
+  if (t.dataset.saveAluno !== undefined) {
+    const name = $('#a-name')?.value.trim(), turma = $('#a-turma')?.value.trim();
+    const fee = Math.max(0, Number($('#a-fee')?.value || 0));
+    const guardian = $('#a-guard')?.value.trim() || '', whatsapp = $('#a-wa')?.value.trim() || '';
+    const discountType = $('#a-disc-type')?.value || 'none';
+    const discountValue = Math.max(0, Number($('#a-disc-val')?.value || 0));
+    const scholarshipReason = $('#a-reason')?.value.trim() || '';
+    if (!name || !turma) { toast('Nome e turma obrigatórios', true); return; }
+    const id = t.dataset.saveAluno;
+    let st, isNew = false;
+    if (id) {
+      st = studentById(id);
+      if (st) Object.assign(st, { name, turma, fee, guardian, whatsapp, discountType, discountValue, scholarshipReason });
+    } else {
+      isNew = true;
+      st = { id: uid(), name, turma, guardian, whatsapp, fee, discountType, discountValue, scholarshipReason, createdAt: todayISO(), active: true };
+      DB.students.push(st);
+    }
+    saveDB();
+    if (st && isSignedInCloud()) window.GPCloud.upsertStudent(st, isNew).catch(() => {});
+    closeModal(); render(true); toast('Aluno guardado');
+    return;
+  }
+  if (t.dataset.saveLedger !== undefined) {
+    const kind = $('#l-kind')?.value === 'expense' ? 'expense' : 'income';
+    const category = $('#l-cat')?.value;
+    const description = $('#l-desc')?.value.trim();
+    const amount = Number($('#l-amount')?.value || 0);
+    const date = $('#l-date')?.value || todayISO();
+    const method = $('#l-method')?.value || 'Dinheiro';
+    const studentId = $('#l-student')?.value || '';
+    const studentName = studentId ? (studentById(studentId)?.name || '') : '';
+    const note = $('#l-note')?.value.trim() || '';
+    if (!description || amount <= 0) { toast('Indique descrição e valor válido', true); return; }
+    const entry = { id: uid(), kind, category, description, amount, method, date, monthKey: date.slice(0, 7), studentId, studentName, note };
+    DB.ledger.push(entry); saveDB();
+    if (isSignedInCloud()) window.GPCloud.saveLedgerEntry(entry, true).catch(() => {});
+    closeModal(); render(true); toast('Lançamento registado');
+    return;
+  }
+  if (t.dataset.method) { baixaMethod = t.dataset.method; $$('#b-methods .chip').forEach(c => c.classList.toggle('active', c.dataset.method === baixaMethod)); return; }
+  if (t.dataset.confirmBaixa) {
+    const st = studentById(t.dataset.confirmBaixa);
+    const amount = Number($('#b-amount')?.value || 0);
+    const dateISO = $('#b-date')?.value || todayISO();
+    const mk = $('#b-month')?.value || curMonthKey();
+    const note = $('#b-note')?.value.trim() || '';
+    if (!st || amount <= 0) { toast('Indique um valor válido', true); return; }
+    const f = calcFeeDetails(st, mk);
+    const p = addPayment({ student: st, monthKey: mk, amount, baseFee: f.baseFee, discountAmount: f.discountAmount, lateFeeAmount: f.lateFeeAmount, method: baixaMethod, dateISO, note, proof: tempProof });
+    saveDB();
+    if (isSignedInCloud()) window.GPCloud.savePayment(p).catch(() => {});
+    closeModal(); render(true); toast('Registado · ' + p.no); showRecibo(p.id);
+    return;
+  }
+  if (t.dataset.printRecibo !== undefined) { const paper = $('#recibo-paper'); if (paper) { $('#printArea').innerHTML = paper.outerHTML; window.print(); } return; }
+  if (t.dataset.pngRecibo) { const p = paymentById(t.dataset.pngRecibo); if (p) downloadReceiptPNG(p); return; }
+  if (t.dataset.pdfRecibo) {
+    const p = paymentById(t.dataset.pdfRecibo); if (!p) return;
+    if (window.jspdf && !window.__nojspdf) {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ format: 'a5', unit: 'mm' });
+        const isBW = document.documentElement.getAttribute('data-theme') === 'bw';
+        doc.setFillColor(isBW ? 0 : 0, isBW ? 0 : 27, isBW ? 0 : 94); doc.rect(0, 0, 148, 8, 'F');
+        if (!isBW) { doc.setFillColor(255, 179, 0); doc.rect(0, 8, 148, 2.5, 'F'); }
+        doc.setFontSize(15); doc.text(DB.school.name || 'Gestão de Propinas', 74, 24, { align: 'center' });
+        doc.setFontSize(11); doc.text('Recibo ' + p.no, 18, 42);
+        doc.setFontSize(10);
+        doc.text('Data: ' + fmtDate(p.date), 18, 52);
+        doc.text('Aluno(a): ' + p.snap.name, 18, 60);
+        doc.text('Turma: ' + p.snap.turma, 18, 68);
+        doc.text('Referente a: ' + mkLabel(p.monthKey), 18, 76);
+        doc.text('Propina base: ' + fmtKz(p.baseFee ?? p.snap.fee), 18, 84);
+        let y = 92;
+        if (p.discountAmount > 0) { doc.text('Desconto/Bolsa: -' + fmtKz(p.discountAmount), 18, y); y += 8; }
+        if (p.lateFeeAmount > 0) { doc.text('Multa atraso: +' + fmtKz(p.lateFeeAmount), 18, y); y += 8; }
+        doc.text('Forma: ' + p.method, 18, y); y += 12;
+        doc.rect(18, y, 112, 16); doc.setFontSize(13);
+        doc.text('Valor recebido: ' + fmtKz(p.amount), 74, y + 10.5, { align: 'center' });
+        doc.save(p.no + '.pdf'); toast('PDF descarregado');
+      } catch (err) { toast('Erro ao gerar PDF', true); }
+    } else toast('Use Imprimir ou PNG', true);
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-search-alunos]')) { S.search = e.target.value; const pos = e.target.selectionStart; render(true); const inp = $('[data-search-alunos]'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); } }
+  if (e.target.matches('[data-search-pay]')) { S.paySearch = e.target.value; const pos = e.target.selectionStart; render(true); const inp = $('[data-search-pay]'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); } }
+  if (e.target.matches('[data-search-caixa]')) { S.caixaSearch = e.target.value; const pos = e.target.selectionStart; render(true); const inp = $('[data-search-caixa]'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); } }
+  if (e.target.id === 'wa-preview') { const link = $('#wa-send-link'); if (link) link.href = link.href.split('?')[0] + '?text=' + encodeURIComponent(e.target.value); }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-filter-alunos-turma]')) { S.turmaAlunos = e.target.value; render(true); }
+  if (e.target.matches('[data-filter-pay-month]')) { S.payMonth = e.target.value; render(true); }
+  if (e.target.matches('[data-filter-pay-method]')) { S.payMethod = e.target.value; render(true); }
+  if (e.target.matches('[data-filter-caixa-kind]')) { S.caixaKind = e.target.value; render(true); }
+  if (e.target.id === 'l-kind') {
+    const cats = e.target.value === 'expense' ? EXPENSE_CATS : INCOME_CATS;
+    const sel = $('#l-cat'); if (sel) sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  }
+  if (e.target.id === 'b-month') {
+    const sid = $('[data-confirm-baixa]')?.dataset.confirmBaixa;
+    const st = studentById(sid);
+    if (st) {
+      const f = calcFeeDetails(st, e.target.value);
+      const amt = $('#b-amount'); if (amt) amt.value = f.falta || f.totalDue;
+      const box = $('#b-fee-box');
+      if (box) box.innerHTML = `<div><span>Propina base</span><b>${fmtKz(f.baseFee)}</b></div>${f.discountAmount > 0 ? `<div><span>Desconto / bolsa</span><b>− ${fmtKz(f.discountAmount)}</b></div>` : ''}${f.lateFeeAmount > 0 ? `<div><span>Multa por atraso</span><b>+ ${fmtKz(f.lateFeeAmount)}</b></div>` : ''}${f.paid > 0 ? `<div><span>Já pago</span><b>− ${fmtKz(f.paid)}</b></div>` : ''}<div class="fee-total"><span>Total em falta</span><b>${fmtKz(f.falta || f.totalDue)}</b></div>`;
+    }
+  }
+  if (e.target.id === 'import-file' && e.target.files?.[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result); if (!d.students || !d.school) throw 0;
+        DB = normalizeDB(d); saveDB(); render(true); toast('Backup importado');
+      } catch (err) { toast('Ficheiro JSON inválido', true); }
+    };
+    r.readAsText(e.target.files[0]); e.target.value = '';
+  }
+  if (e.target.id === 'set-logo-file' && e.target.files?.[0]) {
+    resizeImage(e.target.files[0], 420, 0.85).then(data => { DB.school.logo = data; saveDB(); render(true); toast('Logótipo atualizado'); }).catch(() => toast('Erro na imagem', true));
+    e.target.value = '';
+  }
+  if (e.target.id === 'b-proof' && e.target.files?.[0]) {
+    resizeImage(e.target.files[0], 900, 0.72).then(data => {
+      tempProof = data;
+      const th = $('#b-thumb'); if (th) { th.classList.remove('hidden'); th.innerHTML = `<div class="thumb"><img src="${esc(data)}" alt="Comprovativo"></div><span class="sublabel">Comprovativo anexado</span>`; }
+      const box = $('#b-proof-box'); if (box) box.style.display = 'none';
+    }).catch(() => toast('Erro ao processar imagem', true));
+  }
+});
+
+document.addEventListener('pointermove', e => {
+  const g = e.target.closest('[data-tip]'), tip = $('#tooltip');
+  if (!g || !tip) { if (tip) tip.classList.remove('on'); return; }
+  tip.textContent = g.dataset.tip; tip.classList.add('on');
+  tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + 'px';
+  tip.style.top = Math.max(12, e.clientY - 56) + 'px';
+});
+document.addEventListener('pointerleave', () => { $('#tooltip')?.classList.remove('on'); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (!document.body.classList.contains('appmode') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !['INPUT','TEXTAREA'].includes(e.target.tagName)) {
+    goSlide(e.key === 'ArrowRight' ? slideIdx + 1 : slideIdx - 1, true);
+  }
+});
+
+window.addEventListener('gp-cloud-change', () => { updateCloudSidebarUI(); if (S.view === 'definicoes' && document.body.classList.contains('appmode')) render(true); });
+window.addEventListener('gp-pwa-change', updatePWAUI);
+
+function init() {
+  loadTheme();
+  DB = loadDB();
+  initSlider();
+  initScrollReveals();
+  updatePWAUI();
+  updateCloudSidebarUI();
+  if (lsGet(LSV) === 'app' && storageHasDB()) {
+    document.body.classList.add('appmode');
+    S.month = curMonthKey();
+    S.view = 'painel';
+    lastNavAnim = 'anim-up';
+    render();
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
 </script>
+<script type="module" src="/firebase-sync.js"></script>
 </body>
 </html>

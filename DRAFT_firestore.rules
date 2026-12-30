@@ -1,0 +1,321 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ============ GLOBAL PRIMITIVES ============
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'abraaopanzo8@gmail.com';
+    }
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // School RBAC helpers (Master Gate)
+    function schoolPath(schoolId) {
+      return /databases/$(database)/documents/schools/$(schoolId);
+    }
+    function memberPath(schoolId, uid) {
+      return /databases/$(database)/documents/schools/$(schoolId)/members/$(uid);
+    }
+    function schoolExists(schoolId) {
+      return exists(schoolPath(schoolId));
+    }
+    function isSchoolOwner(schoolId) {
+      return isSignedIn() && schoolExists(schoolId) && get(schoolPath(schoolId)).data.ownerId == request.auth.uid;
+    }
+    function isMemberDoc(schoolId) {
+      return isSignedIn() && exists(memberPath(schoolId, request.auth.uid));
+    }
+    function memberRole(schoolId) {
+      return get(memberPath(schoolId, request.auth.uid)).data.role;
+    }
+    function isSchoolMember(schoolId) {
+      return isSchoolOwner(schoolId) || isMemberDoc(schoolId) || isAdmin();
+    }
+    function isDirecao(schoolId) {
+      return isSchoolOwner(schoolId) || (isMemberDoc(schoolId) && memberRole(schoolId) == 'direcao') || isAdmin();
+    }
+    function canManageStudents(schoolId) {
+      return isDirecao(schoolId) || (isMemberDoc(schoolId) && memberRole(schoolId) == 'secretaria');
+    }
+    function canManageFinance(schoolId) {
+      return isDirecao(schoolId) || (isMemberDoc(schoolId) && memberRole(schoolId) == 'tesouraria');
+    }
+
+    // ============ VALIDATION BLUEPRINTS ============
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'activeSchoolId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'activeSchoolId', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && isValidId(data.activeSchoolId)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchool(data, schoolId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'whatsapp', 'dueDay', 'lateFeeMode', 'lateFeeValue', 'tpl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'whatsapp', 'dueDay', 'lateFeeMode', 'lateFeeValue', 'tpl', 'receiptSeqYear', 'receiptSeqNum', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == schoolId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.whatsapp is string && data.whatsapp.size() <= 40
+        && data.dueDay is int && data.dueDay >= 1 && data.dueDay <= 28
+        && data.lateFeeMode in ['none', 'percent', 'fixed']
+        && data.lateFeeValue is number && data.lateFeeValue >= 0 && data.lateFeeValue <= 10000000
+        && data.tpl is string && data.tpl.size() <= 1000
+        && isOptString(data, 'receiptSeqYear', 4)
+        && (!('receiptSeqNum' in data) || (data.receiptSeqNum is int && data.receiptSeqNum >= 0 && data.receiptSeqNum <= 1000000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data, schoolId, memberId) {
+      return data.keys().hasAll(['uid', 'schoolId', 'ownerId', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'schoolId', 'ownerId', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid) && data.uid == memberId
+        && isValidId(data.schoolId) && data.schoolId == schoolId
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.role in ['direcao', 'secretaria', 'tesouraria']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data, schoolId, studentId) {
+      return data.keys().hasAll(['id', 'schoolId', 'ownerId', 'name', 'turma', 'guardian', 'whatsapp', 'fee', 'discountType', 'discountValue', 'scholarshipReason', 'active', 'enrolledDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'schoolId', 'ownerId', 'name', 'turma', 'guardian', 'whatsapp', 'fee', 'discountType', 'discountValue', 'scholarshipReason', 'active', 'enrolledDate', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == studentId
+        && isValidId(data.schoolId) && data.schoolId == schoolId
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.turma is string && data.turma.size() >= 1 && data.turma.size() <= 80
+        && data.guardian is string && data.guardian.size() <= 160
+        && data.whatsapp is string && data.whatsapp.size() <= 40
+        && data.fee is number && data.fee >= 0 && data.fee <= 100000000
+        && data.discountType in ['none', 'percent', 'fixed', 'exempt']
+        && data.discountValue is number && data.discountValue >= 0 && data.discountValue <= 100000000
+        && data.scholarshipReason is string && data.scholarshipReason.size() <= 160
+        && data.active is bool
+        && data.enrolledDate is string && data.enrolledDate.size() <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data, schoolId, paymentId) {
+      return data.keys().hasAll(['id', 'schoolId', 'ownerId', 'no', 'studentId', 'monthKey', 'date', 'amount', 'baseFee', 'discountAmount', 'lateFeeAmount', 'method', 'note', 'hasProof', 'snapName', 'snapTurma', 'snapGuardian', 'snapWhatsapp', 'snapFee', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'schoolId', 'ownerId', 'no', 'studentId', 'monthKey', 'date', 'amount', 'baseFee', 'discountAmount', 'lateFeeAmount', 'method', 'note', 'hasProof', 'snapName', 'snapTurma', 'snapGuardian', 'snapWhatsapp', 'snapFee', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == paymentId
+        && isValidId(data.schoolId) && data.schoolId == schoolId
+        && isValidId(data.ownerId)
+        && data.no is string && data.no.size() >= 1 && data.no.size() <= 40
+        && isValidId(data.studentId)
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.date is string && data.date.size() == 10
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.baseFee is number && data.baseFee >= 0 && data.baseFee <= 100000000
+        && data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 100000000
+        && data.lateFeeAmount is number && data.lateFeeAmount >= 0 && data.lateFeeAmount <= 100000000
+        && data.method in ['Dinheiro', 'TPA', 'Multicaixa Express', 'Transferência']
+        && data.note is string && data.note.size() <= 400
+        && data.hasProof is bool
+        && data.snapName is string && data.snapName.size() <= 160
+        && data.snapTurma is string && data.snapTurma.size() <= 80
+        && data.snapGuardian is string && data.snapGuardian.size() <= 160
+        && data.snapWhatsapp is string && data.snapWhatsapp.size() <= 40
+        && data.snapFee is number && data.snapFee >= 0 && data.snapFee <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReminder(data, schoolId, reminderId) {
+      return data.keys().hasAll(['id', 'schoolId', 'ownerId', 'studentId', 'studentName', 'guardian', 'phone', 'monthKey', 'sentDate', 'amountDue', 'channel', 'createdAt'])
+        && data.keys().hasOnly(['id', 'schoolId', 'ownerId', 'studentId', 'studentName', 'guardian', 'phone', 'monthKey', 'sentDate', 'amountDue', 'channel', 'createdAt'])
+        && isValidId(data.id) && data.id == reminderId
+        && isValidId(data.schoolId) && data.schoolId == schoolId
+        && isValidId(data.ownerId)
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() <= 160
+        && data.guardian is string && data.guardian.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.sentDate is string && data.sentDate.size() <= 10
+        && data.amountDue is number && data.amountDue >= 0 && data.amountDue <= 100000000
+        && data.channel in ['whatsapp']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLedgerEntry(data, schoolId, entryId) {
+      return data.keys().hasAll(['id', 'schoolId', 'ownerId', 'kind', 'category', 'description', 'amount', 'method', 'date', 'monthKey', 'studentId', 'studentName', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'schoolId', 'ownerId', 'kind', 'category', 'description', 'amount', 'method', 'date', 'monthKey', 'studentId', 'studentName', 'note', 'createdAt', 'updatedAt'])
+        && isValidId(data.id) && data.id == entryId
+        && isValidId(data.schoolId) && data.schoolId == schoolId
+        && isValidId(data.ownerId)
+        && data.kind in ['income', 'expense']
+        && data.category in ['Matrícula', 'Confirmação', 'Uniforme', 'Transporte', 'Material', 'Outra Receita', 'Salários', 'Energia/Água', 'Renda', 'Manutenção', 'Outra Despesa']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 200
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.method in ['Dinheiro', 'TPA', 'Multicaixa Express', 'Transferência']
+        && data.date is string && data.date.size() == 10
+        && data.monthKey is string && data.monthKey.size() == 7 && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.studentName is string && data.studentName.size() <= 160
+        && data.note is string && data.note.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ============ USERS (Owner-only, no PII) ============
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeSchoolId', 'displayName', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ============ SCHOOLS ============
+    match /schools/{schoolId} {
+      allow get: if isSignedIn() && isValidId(schoolId) && ((resource == null && schoolId == request.auth.uid) || (resource != null && resource.data.ownerId == request.auth.uid) || isMemberDoc(schoolId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(schoolId)
+        && isValidSchool(incoming(), schoolId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(schoolId)
+        && isValidSchool(incoming(), schoolId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isDirecao(schoolId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'whatsapp', 'dueDay', 'lateFeeMode', 'lateFeeValue', 'tpl', 'receiptSeqYear', 'receiptSeqNum', 'updatedAt'])) ||
+          (canManageFinance(schoolId) && incoming().diff(existing()).affectedKeys().hasOnly(['receiptSeqYear', 'receiptSeqNum', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(schoolId) && (isSchoolOwner(schoolId) || isAdmin());
+
+      // ---- MEMBERS (RBAC) ----
+      match /members/{memberId} {
+        allow get: if isSignedIn() && isValidId(memberId) && (memberId == request.auth.uid || isSchoolMember(schoolId));
+        allow list: if isSignedIn() && isSchoolMember(schoolId);
+        allow create: if isVerified() && isValidId(memberId)
+          && isValidMember(incoming(), schoolId, memberId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isDirecao(schoolId);
+        allow update: if isVerified() && isValidId(memberId)
+          && isValidMember(incoming(), schoolId, memberId)
+          && incoming().uid == existing().uid
+          && incoming().schoolId == existing().schoolId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt'])
+          && isDirecao(schoolId);
+        allow delete: if isVerified() && isValidId(memberId) && isDirecao(schoolId);
+      }
+
+      // ---- STUDENTS ----
+      match /students/{studentId} {
+        allow get: if isSignedIn() && isValidId(studentId) && isSchoolMember(schoolId);
+        allow list: if isSignedIn() && isSchoolMember(schoolId);
+        allow create: if isVerified() && isValidId(studentId)
+          && isValidStudent(incoming(), schoolId, studentId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && canManageStudents(schoolId);
+        allow update: if isVerified() && isValidId(studentId)
+          && isValidStudent(incoming(), schoolId, studentId)
+          && incoming().id == existing().id
+          && incoming().schoolId == existing().schoolId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'turma', 'guardian', 'whatsapp', 'fee', 'discountType', 'discountValue', 'scholarshipReason', 'active', 'enrolledDate', 'updatedAt'])
+          && canManageStudents(schoolId);
+        allow delete: if isVerified() && isValidId(studentId) && isDirecao(schoolId);
+      }
+
+      // ---- PAYMENTS ----
+      match /payments/{paymentId} {
+        allow get: if isSignedIn() && isValidId(paymentId) && isSchoolMember(schoolId);
+        allow list: if isSignedIn() && isSchoolMember(schoolId);
+        allow create: if isVerified() && isValidId(paymentId)
+          && isValidPayment(incoming(), schoolId, paymentId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && canManageFinance(schoolId);
+        allow update: if isVerified() && isValidId(paymentId)
+          && isValidPayment(incoming(), schoolId, paymentId)
+          && incoming().id == existing().id
+          && incoming().schoolId == existing().schoolId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['note', 'hasProof', 'updatedAt'])
+          && canManageFinance(schoolId);
+        allow delete: if isVerified() && isValidId(paymentId) && canManageFinance(schoolId);
+      }
+
+      // ---- REMINDERS LOG ----
+      match /reminders/{reminderId} {
+        allow get: if isSignedIn() && isValidId(reminderId) && isSchoolMember(schoolId);
+        allow list: if isSignedIn() && isSchoolMember(schoolId);
+        allow create: if isVerified() && isValidId(reminderId)
+          && isValidReminder(incoming(), schoolId, reminderId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && isSchoolMember(schoolId);
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(reminderId) && isDirecao(schoolId);
+      }
+
+      // ---- LEDGER (Outras taxas & Despesas) ----
+      match /ledger/{entryId} {
+        allow get: if isSignedIn() && isValidId(entryId) && isSchoolMember(schoolId);
+        allow list: if isSignedIn() && isSchoolMember(schoolId);
+        allow create: if isVerified() && isValidId(entryId)
+          && isValidLedgerEntry(incoming(), schoolId, entryId)
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && canManageFinance(schoolId);
+        allow update: if isVerified() && isValidId(entryId)
+          && isValidLedgerEntry(incoming(), schoolId, entryId)
+          && incoming().id == existing().id
+          && incoming().schoolId == existing().schoolId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['kind', 'category', 'description', 'amount', 'method', 'date', 'monthKey', 'studentId', 'studentName', 'note', 'updatedAt'])
+          && canManageFinance(schoolId);
+        allow delete: if isVerified() && isValidId(entryId) && canManageFinance(schoolId);
+      }
+    }
+  }
+}

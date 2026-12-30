@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Configuração mínima do utilizador autenticado (sem PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeSchoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "activeSchoolId", "displayName", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Espaço principal da escola com regras de vencimento, multas e modelo de cobrança.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "dueDay": { "type": "integer" },
+        "lateFeeMode": { "type": "string", "enum": ["none", "percent", "fixed"] },
+        "lateFeeValue": { "type": "number" },
+        "tpl": { "type": "string", "maxLength": 1000 },
+        "receiptSeqYear": { "type": "string", "maxLength": 4 },
+        "receiptSeqNum": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "whatsapp", "dueDay", "lateFeeMode", "lateFeeValue", "tpl", "createdAt", "updatedAt"]
+    },
+    "SchoolMember": {
+      "title": "SchoolMember",
+      "description": "Membro autorizado da equipa escolar e respetivo perfil (direcao, secretaria, tesouraria).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["direcao", "secretaria", "tesouraria"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "ownerId", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Aluno matriculado com propina mensal, descontos ou bolsa.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "turma": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "guardian": { "type": "string", "maxLength": 160 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "fee": { "type": "number" },
+        "discountType": { "type": "string", "enum": ["none", "percent", "fixed", "exempt"] },
+        "discountValue": { "type": "number" },
+        "scholarshipReason": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "enrolledDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "ownerId", "name", "turma", "guardian", "whatsapp", "fee", "discountType", "discountValue", "scholarshipReason", "active", "enrolledDate", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Recibo de pagamento de propina mensal com discriminação de desconto e multa.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "no": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "amount": { "type": "number" },
+        "baseFee": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "lateFeeAmount": { "type": "number" },
+        "method": { "type": "string", "enum": ["Dinheiro", "TPA", "Multicaixa Express", "Transferência"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "hasProof": { "type": "boolean" },
+        "snapName": { "type": "string", "maxLength": 160 },
+        "snapTurma": { "type": "string", "maxLength": 80 },
+        "snapGuardian": { "type": "string", "maxLength": 160 },
+        "snapWhatsapp": { "type": "string", "maxLength": 40 },
+        "snapFee": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "ownerId", "no", "studentId", "monthKey", "date", "amount", "baseFee", "discountAmount", "lateFeeAmount", "method", "note", "hasProof", "snapName", "snapTurma", "snapGuardian", "snapWhatsapp", "snapFee", "createdAt", "updatedAt"]
+    },
+    "ReminderLog": {
+      "title": "ReminderLog",
+      "description": "Histórico de cobranças e lembretes enviados via WhatsApp.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "guardian": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "sentDate": { "type": "string", "maxLength": 10 },
+        "amountDue": { "type": "number" },
+        "channel": { "type": "string", "enum": ["whatsapp"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "ownerId", "studentId", "studentName", "guardian", "phone", "monthKey", "sentDate", "amountDue", "channel", "createdAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Lançamento de outras receitas (matrícula, uniforme, transporte) ou despesas de caixa.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "enum": ["Matrícula", "Confirmação", "Uniforme", "Transporte", "Material", "Outra Receita", "Salários", "Energia/Água", "Renda", "Manutenção", "Outra Despesa"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["Dinheiro", "TPA", "Multicaixa Express", "Transferência"] },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "monthKey": { "type": "string", "minLength": 7, "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "ownerId", "kind", "category", "description", "amount", "method", "date", "monthKey", "studentId", "studentName", "note", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil mínimo e ponteiro da escola ativa do utilizador autenticado."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Configuração principal da escola e dono (direção)."
+    },
+    "/schools/{schoolId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/SchoolMember" },
+      "description": "Equipa da escola com funções RBAC (direcao, secretaria, tesouraria)."
+    },
+    "/schools/{schoolId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Cadastro de alunos, turmas, encarregados, propinas e descontos/bolsas."
+    },
+    "/schools/{schoolId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Histórico de recibos de propinas mensais."
+    },
+    "/schools/{schoolId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderLog" },
+      "description": "Registo de cobranças e lembretes enviados via WhatsApp."
+    },
+    "/schools/{schoolId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Livro de caixa com outras receitas e despesas da escola."
+    }
+  }
+}
