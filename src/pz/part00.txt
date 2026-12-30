@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PropinaZap — Gestão de propinas escolar</title>
+</head>
+<body>
+<!-- Part 00 - use build.sh to assemble full index.html -->
+<p>PropinaZap part 00</p>
+</body>
+</html>
