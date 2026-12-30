@@ -1,52 +1,34 @@
-# 🎓 Gestão Escolar — Pagamento de Propinas
+# 🎓 PropinaZap — Gestão de Propinas Escolar
 
-> **Educação em Primeiro Lugar** 🇦🇴 — Sistema de gestão de propinas para creches, colégios e centros de formação de Angola. Feito em Ndalatando.
+> Sistema de gestão de propinas para creches, colégios e centros de formação de Angola. Feito em Ndalatando 🇦🇤
 
-Site completo num **único ficheiro HTML** (`index.html`) — funciona offline, no navegador de qualquer telemóvel ou computador, sem instalação nem servidor.
+**Ficheiro único** (`index.html`) — funciona offline, no navegador de qualquer telemóvel ou computador.
 
 ## ✨ Funcionalidades
 
 | Ecrã | O que faz |
 |---|---|
-| 📊 **Painel do Mês** | Previsto × Pago × Em atraso, lista de pendentes filtrável por turma |
+| 📊 **Painel do Mês** | Previsto × Pago × Em atraso, gráficos animados, lista de pendentes por turma |
 | 👥 **Alunos & Encarregados** | Cadastro: nome, turma, propina em Kz, encarregado e WhatsApp |
-| 💰 **Dar Baixa & Recibo** | Dinheiro, TPA, Multicaixa Express ou transferência + foto do comprovativo → recibo em **PDF / impressão A5** |
-| 📱 **Cobrar Pendentes** | Um clique abre o WhatsApp do encarregado com o lembrete já escrito |
-| ⚙️ **Definições** | Dados da escola, modelo de mensagem, exportação CSV, backup/importação JSON |
+| 💰 **Dar Baixa & Recibo** | Dinheiro, TPA, Multicaixa Express ou transferência + foto → recibo **PDF / imagem / impressão A5** |
+| 📱 **Cobrar Pendentes** | Um clique abre o WhatsApp com a mensagem já escrita |
+| ⚙️ **Definições** | Escola, logótipo, modelo de mensagem, CSV, backup JSON |
 
 ## 🚀 Como usar
 
-1. Abra o ficheiro [`index.html`](index.html) no **Chrome** (ou descarregue-o)
-2. No telemóvel: partilhar → *Adicionar ao ecrã principal* para ficar como app
-3. Clique em **Ver demonstração** para explorar com alunos de exemplo
-4. Em **Definições → Apagar tudo** para começar a usar a sério com os seus dados
+1. Abra [`index.html`](index.html) no **Chrome**
+2. No telemóvel: partilhar → *Adicionar ao ecrã principal*
+3. Clique **Ver demonstração** para explorar com dados de exemplo
+4. Em **Definições → Apagar tudo** para começar a sério
 
-Os dados ficam guardados no próprio aparelho (`localStorage`). Para mudar de telemóvel: **Definições → Exportar backup**.
-
-## 🎨 Identidade
-
-- Temas **escuro navy** e **claro**, 100% responsivo (desktop e telemóvel)
-- Cores: azul-marinho, azul-real e dourado
-
-## 💳 Planos (para venda)
-
-| Plano | Preço | Inclui |
-|---|---|---|
-| Explicador | 3.000 Kz/mês | Até 30 alunos |
-| Creche & Centro | 7.500 Kz/mês | Até 100 alunos + recibos PDF |
-| Colégio | 15.000 Kz/mês | Alunos ilimitados + vários utilizadores |
+Os dados ficam no aparelho (`localStorage`). Backup: **Definições → Exportar backup**.
 
 ## 🛠️ Tecnologia
 
-- HTML + CSS + JavaScript puro — **zero dependências de servidor**
-- Recibos: jsPDF (CDN) com fallback para impressão
-- Armazenamento: localStorage
-
-## 📁 Estrutura do repositório
-
-- `index.html` — **aplicação completa e funcional** (use este ficheiro)
-- `src/gh/` — fragmentos antigos do código (histórico; não necessários para usar a app)
+- HTML + CSS + JavaScript puro
+- Recibos: jsPDF (CDN) + canvas PNG + impressão A5
+- Tema claro / escuro
 
 ---
 
-© 2026 Gestão Escolar · Feito em Ndalatando, Angola 🇦🇴
+© 2026 PropinaZap · Ndalatando, Angola 🇦🇤
