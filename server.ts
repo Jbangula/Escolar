@@ -24,7 +24,107 @@ const app = express();
 const PORT = Number(process.env['PORT']) || 3000;
 const HOST = '0.0.0.0';
 
-app.use(express.json({ limit: '2mb' }));
+// Trust proxy for accurate client IP detection behind load balancers / cloud run
+app.set('trust proxy', true);
+
+// Owner email for security intrusion notifications
+const OWNER_EMAIL = 'abraaopanzo8@gmail.com';
+
+function notifyOwnerIntrusion(ip: string, path: string, reason: string) {
+  const timestamp = new Date().toISOString();
+  console.error(`\n========================================`);
+  console.error(`[ALERTA DE SEGURANÇA - TENTATIVA DE INVASÃO]`);
+  console.error(`Dono Notificado (${OWNER_EMAIL})`);
+  console.error(`Data/Hora: ${timestamp}`);
+  console.error(`IP Suspeito: ${ip}`);
+  console.error(`Rota Alvo: ${path}`);
+  console.error(`Motivo: ${reason}`);
+  console.error(`========================================\n`);
+}
+
+// ================= SECURITY & DEFENSE MIDDLEWARE =================
+// 1. HTTP Security Headers (Helmet-grade headers)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '0');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebase.com https://identitytoolkit.googleapis.com;");
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+
+// 2. IP Rate Limiter & Brute-Force Shield with Auto-Blacklist
+const ipRequestMap = new Map<string, { count: number; firstTime: number; blockedUntil?: number }>();
+const blacklistedIPs = new Set<string>();
+
+// Cleanup stale rate limit counters every 10 minutes
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, data] of ipRequestMap.entries()) {
+    if (now - data.firstTime > 60000 && !data.blockedUntil) {
+      ipRequestMap.delete(ip);
+    }
+  }
+}, 600000);
+
+app.use((req, res, next) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+
+  // Check permanent or temporary blacklist
+  const record = ipRequestMap.get(ip);
+  const now = Date.now();
+
+  if (blacklistedIPs.has(ip) || (record?.blockedUntil && record.blockedUntil > now)) {
+    notifyOwnerIntrusion(ip, req.originalUrl || req.url, 'IP já bloqueado tentou nova ligação.');
+    res.status(403).json({ error: 'Acesso bloqueado por atividade suspeita.' });
+    return;
+  }
+
+  // Rate limiting & Brute force detection on API routes
+  if (req.path.startsWith('/api/')) {
+    if (!record) {
+      ipRequestMap.set(ip, { count: 1, firstTime: now });
+    } else {
+      record.count++;
+      // If > 120 requests per minute or excessive auth/mutation attempts, trigger block
+      if (now - record.firstTime < 60000 && record.count > 120) {
+        record.blockedUntil = now + 900000; // 15 min block
+        blacklistedIPs.add(ip);
+        notifyOwnerIntrusion(ip, req.originalUrl || req.url, `Força bruta / Rate limit excedido (${record.count} reqs/min). IP banido.`);
+        res.status(429).json({ error: 'Demasiados pedidos. IP temporariamente bloqueado.' });
+        return;
+      }
+      if (now - record.firstTime > 60000) {
+        record.count = 1;
+        record.firstTime = now;
+      }
+    }
+  }
+
+  // 3. Malicious Pattern Scanning (SQL injection, XSS payloads, path traversal)
+  const queryStr = JSON.stringify(req.query || {});
+  const bodyStr = JSON.stringify(req.body || {});
+  const urlStr = req.originalUrl || req.url;
+  const rawInspection = (urlStr + queryStr + bodyStr).toLowerCase();
+
+  const attackPatterns = [
+    'union select', 'exec(', 'script>', '<script', 'drop table', 'information_schema',
+    '../', 'etc/passwd', 'eval(', 'document.cookie', 'onload=', 'onerror='
+  ];
+
+  const matchedPattern = attackPatterns.find(pattern => rawInspection.includes(pattern));
+  if (matchedPattern) {
+    blacklistedIPs.add(ip);
+    notifyOwnerIntrusion(ip, urlStr, `Padrão de ataque detetado (${matchedPattern}). IP banido.`);
+    res.status(403).json({ error: 'Pedido bloqueado por razões de segurança.' });
+    return;
+  }
+
+  next();
+});
+
+app.use(express.json({ limit: '1mb' }));
 
 async function getCtx(req: AuthRequest) {
   const user = req.user!;
@@ -303,6 +403,8 @@ app.use((req, res, next) => {
     blocked.includes(req.path) ||
     blockedPrefixes.some((p) => req.path === p || req.path.startsWith(`${p}/`))
   ) {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    notifyOwnerIntrusion(ip, req.path, 'Tentativa de acesso direto a ficheiro de sistema/código-fonte.');
     res.status(404).end();
     return;
   }

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gestao-propinas-v3';
+const CACHE_NAME = 'gestao-propinas-v4';
 const PRECACHE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/favicon.ico',
   '/icon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',

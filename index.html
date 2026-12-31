@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Propinas">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" href="/favicon.ico">
+<link rel="shortcut icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,10 +216,84 @@ h1,h2,h3,h4{font-family:var(--font-d);font-weight:700;letter-spacing:-0.025em;li
 }
 @media(min-width:1024px){#offlineBar{bottom:18px}}
 
-/* ============ LANDING ============ */
+/* ============ LANDING & LOGIN ============ */
 .landing{min-height:100vh}
-body.appmode .landing{display:none}
+body.appmode .landing,body.appmode .login-screen{display:none}
+body.loginmode .landing,body.loginmode .app{display:none}
 body:not(.appmode) .app{display:none}
+body:not(.loginmode) .login-screen{display:none}
+
+.login-screen{
+  min-height:100vh;display:grid;place-items:center;
+  padding:28px 16px;position:relative;z-index:2;
+}
+.login-shell{
+  width:min(940px,100%);display:grid;grid-template-columns:1.05fr 0.95fr;
+  border:1px solid var(--line2);border-radius:22px;overflow:hidden;
+  background:var(--surface-glass);backdrop-filter:blur(20px);
+  box-shadow:var(--shadow);
+}
+@media(max-width:780px){.login-shell{grid-template-columns:1fr}}
+.login-brand{
+  padding:40px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;
+  background:linear-gradient(155deg,rgba(10,102,224,0.22),rgba(0,27,94,0.42) 60%,rgba(255,179,0,0.08));
+  border-right:1px solid var(--line);
+}
+html[data-theme="light"] .login-brand{
+  background:linear-gradient(155deg,#001b5e,#0044a8 78%,#0a66e0);color:#fff;border-right:none;
+}
+html[data-theme="light"] .login-brand p,html[data-theme="light"] .login-brand .lp-list li,html[data-theme="light"] .login-brand .kicker{color:rgba(255,255,255,.86)}
+html[data-theme="bw"] .login-brand{
+  background:var(--bg2);border-right:1px solid var(--line2);
+}
+@media(max-width:780px){.login-brand{padding:28px 24px;border-right:none;border-bottom:1px solid var(--line)}}
+.login-brand h1{font-size:clamp(26px,3.2vw,34px);line-height:1.12;margin:14px 0 10px;letter-spacing:-0.025em}
+.login-brand p{font-size:14.5px;color:var(--muted);line-height:1.6}
+.lp-list{list-style:none;display:grid;gap:11px;margin-top:6px}
+.lp-list li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.lp-list svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--gold)}
+html[data-theme="bw"] .lp-list svg{color:var(--text)}
+.login-form-pane{
+  padding:40px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px;
+}
+@media(max-width:780px){.login-form-pane{padding:28px 24px}}
+.login-form-pane h2{font-size:26px;letter-spacing:-0.02em}
+.login-form-pane .sub{font-size:14px;color:var(--muted);line-height:1.55;margin-top:-10px}
+.btn-google{
+  width:100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;
+  background:#fff;color:#111827;border:1px solid rgba(0,0,0,0.14);
+  cursor:pointer;transition:transform .15s var(--ease),box-shadow .15s var(--ease);
+  box-shadow:0 4px 16px rgba(0,0,0,0.14);
+}
+.btn-google:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,0.22)}
+.btn-google:disabled{opacity:.65;cursor:wait;transform:none}
+.login-divider{
+  display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);
+}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.login-err{
+  border:1px solid rgba(220,38,38,0.45);background:rgba(220,38,38,0.1);
+  color:#fecaca;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;
+}
+html[data-theme="light"] .login-err{color:#991b1b;background:rgba(220,38,38,0.08)}
+html[data-theme="bw"] .login-err{color:var(--text);border-color:var(--text);background:var(--soft)}
+.login-note{font-size:12px;color:var(--muted);line-height:1.5}
+.login-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--line);margin-top:4px;
+}
+.onboard-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.ostep{
+  border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2);
+  display:flex;flex-direction:column;gap:8px;justify-content:space-between;
+}
+.ostep-top{display:flex;align-items:center;gap:9px}
+.ostep-num{
+  width:26px;height:26px;border-radius:8px;background:var(--active-bg);color:var(--active-text);
+  display:grid;place-items:center;font-family:var(--font-d);font-weight:800;font-size:12.5px;flex:none;
+}
+.ostep p{font-size:12.5px;color:var(--muted);line-height:1.45}
 .wrap{width:min(1180px,92vw);margin:0 auto}
 .lnav{position:sticky;top:0;z-index:200;padding:14px 0;backdrop-filter:blur(16px);background:var(--surface-glass);border-bottom:1px solid var(--line)}
 .lnav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -565,7 +640,6 @@ html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #00
         <p class="lead">O <b>Gestão de Propinas</b> reúne painel, multas, descontos, extrato anual, livro de caixa, fila de cobrança WhatsApp, relatórios PDF e sincronização na nuvem numa app instalável.</p>
         <div class="cta-row">
           <button class="btn xl" data-act="enter">Entrar no sistema</button>
-          <button class="btn xl ghost" data-act="demo">Ver demonstração</button>
           <button class="btn xl ghost hidden" data-act="pwa-install" data-pwa-btn>Instalar App</button>
         </div>
         <div class="hero-meta">
@@ -700,7 +774,6 @@ html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #00
         <p>Use localmente agora mesmo ou entre com Google para sincronizar todos os dispositivos da equipa.</p>
         <div class="cta-row" style="justify-content:center;margin-bottom:0">
           <button class="btn xl" data-act="enter">Entrar no sistema</button>
-          <button class="btn xl ghost" data-act="demo">Carregar demonstração</button>
         </div>
       </div>
     </div>
@@ -713,6 +786,54 @@ html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #00
     </div>
     <div>Educação em Primeiro Lugar · Ndalatando, Angola · © 2026</div>
   </footer>
+</section>
+
+<!-- ================= LOGIN PAGE ================= -->
+<section class="login-screen" id="loginScreen" aria-label="Iniciar sessão">
+  <div class="login-shell">
+    <div class="login-brand">
+      <div>
+        <div class="logo-frame" style="margin-bottom:4px">
+          <img src="/assets/aistudio/file_00000000c50491f4a2e517003af18cf6_4bb5962f.png" alt="Gestão de Propinas" referrerpolicy="no-referrer">
+        </div>
+        <span class="kicker" style="display:inline-block;margin-top:12px">Educação em Primeiro Lugar</span>
+        <h1>Acesso seguro à sua escola</h1>
+        <p>Gerencie propinas, recibos, multas, descontos, caixa e cobranças WhatsApp num único painel sincronizado entre todos os dispositivos da equipa.</p>
+      </div>
+      <ul class="lp-list">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span>Dados reais guardados na nuvem com cópia offline no dispositivo</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span>Controlo de acesso por função: Direção, Secretaria e Tesouraria</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg><span>Recibos PDF/PNG, extrato anual por aluno e relatório mensal</span></li>
+      </ul>
+    </div>
+    <div class="login-form-pane">
+      <div>
+        <h2>Iniciar sessão</h2>
+        <p class="sub" style="margin-top:6px">Entre com a sua conta Google para abrir ou criar o espaço real da sua escola.</p>
+      </div>
+      <div id="loginError" class="login-err hidden" role="alert"></div>
+      <button type="button" class="btn-google" id="btnGoogleLogin" data-act="cloud-login">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+        </svg>
+        <span>Entrar com Google</span>
+      </button>
+      <div class="login-divider">ou</div>
+      <button type="button" class="btn ghost" style="width:100%" data-act="enter-local">Continuar offline neste dispositivo</button>
+      <p class="login-note">No primeiro acesso com Google é criada automaticamente a conta da sua escola com perfil <b>Direção</b>. Se já foi adicionado por outra escola, pode alternar pelo código em <b>Definições</b>.</p>
+      <div class="login-foot">
+        <div class="theme-seg" role="group" aria-label="Escolher tema">
+          <button type="button" data-set-theme="dark"><span class="swatch sw-dark"></span>Esc.</button>
+          <button type="button" data-set-theme="light"><span class="swatch sw-light"></span>Cla.</button>
+          <button type="button" data-set-theme="bw"><span class="swatch sw-bw"></span>P&amp;B</button>
+        </div>
+        <button type="button" class="btn small ghost" data-act="landing">← Voltar ao site</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ================= APP WORKSPACE ================= -->
@@ -1115,61 +1236,6 @@ function ledgerCSV(entries) {
   return '\uFEFF' + head.join(';') + '\r\n' + rows.join('\r\n');
 }
 
-function seedDemo() {
-  const school = { name: 'Centro Educativo Kwanza', logo: null, whatsapp: '923000111', dueDay: 5, lateFeeMode: 'percent', lateFeeValue: 5, tpl: DEFAULT_TPL };
-  const R = [
-    ['Ana Beatriz Kiala','Creche A','Joana Kiala','923111222',25000,'percent',20,'Bolsa mérito'],
-    ['Mateus Dala','Creche A','António Dala','924333444',25000,'none',0,''],
-    ['Esperança Chissola','Creche A','Rosa Chissola','925999111',25000,'none',0,''],
-    ['Luísa Van-Dúnem','Creche B','Isabel Van-Dúnem','925555666',25000,'fixed',5000,'Desconto irmãos'],
-    ['José Pedro Cassule','Creche B','Manuel Cassule','926777888',25000,'none',0,''],
-    ['Maitê Nsingi','1.ª Classe','Domingas Nsingi','927999000',20000,'none',0,''],
-    ['Rafael Muatianjo','1.ª Classe','Paulo Muatianjo','923222333',20000,'none',0,''],
-    ['Sofia Bento','1.ª Classe','Adelaide Bento','924444555',20000,'none',0,''],
-    ['Dinis Kiluanje','2.ª Classe','Alberto Kiluanje','925666777',20000,'none',0,''],
-    ['Larissa Trindade','2.ª Classe','Marta Trindade','926888999',20000,'exempt',0,'Bolsa social'],
-    ['Gabriel Muanza','2.ª Classe','Filipe Muanza','926222444',20000,'none',0,''],
-    ['Kevin Kizuete','Informática','Henrique Kizuete','927111333',15000,'none',0,''],
-    ['Sílvia Muteka','Informática','Teresa Muteka','923555777',15000,'none',0,''],
-    ['Bruno Lussati','Informática','Jorge Lussati','924666888',15000,'none',0,'']
-  ];
-  DB = {
-    v: 2, demo: true, school,
-    students: R.map(r => ({
-      id: uid(), name: r[0], turma: r[1], guardian: r[2], whatsapp: r[3], fee: r[4],
-      discountType: r[5], discountValue: r[6], scholarshipReason: r[7],
-      createdAt: todayISO(), active: true
-    })),
-    payments: [], receiptSeq: {}, remindersList: [], ledger: []
-  };
-  const cur = curMonthKey();
-  const curPaid = ['Ana Beatriz','Mateus Dala','Luísa Van-Dúnem','Maitê','Rafael','Esperança','Gabriel','Sofia'];
-  let mi = 0;
-  [-4,-3,-2,-1,0].forEach(off => {
-    const mk = shiftMonth(cur, off);
-    activeStudents().forEach((s, i) => {
-      if (s.discountType === 'exempt') return;
-      const shouldPay = off < 0 ? (off === -1 ? i % 7 !== 0 : true) : curPaid.some(n => s.name.startsWith(n));
-      if (!shouldPay) return;
-      const f = calcFeeDetails(s, mk);
-      let amount = f.netFee;
-      if (off === 0 && s.name.startsWith('Sofia')) amount = Math.round(f.netFee / 2);
-      const day = Math.min(25, 2 + ((i * 3 + Math.abs(off)) % 6));
-      addPayment({ student: s, monthKey: mk, amount, baseFee: f.baseFee, discountAmount: f.discountAmount, lateFeeAmount: 0, method: METHODS[mi++ % 4], dateISO: mk + '-' + pad(day), note: '' });
-    });
-  });
-  const s0 = DB.students[0], s1 = DB.students[1];
-  DB.ledger = [
-    { id: uid(), kind: 'income', category: 'Matrícula', description: 'Matrícula anual — Ana Beatriz Kiala', amount: 15000, method: 'Multicaixa Express', date: cur + '-02', monthKey: cur, studentId: s0.id, studentName: s0.name, note: '' },
-    { id: uid(), kind: 'income', category: 'Uniforme', description: 'Kit uniforme completo (2 unidades)', amount: 22000, method: 'TPA', date: cur + '-04', monthKey: cur, studentId: s1.id, studentName: s1.name, note: '' },
-    { id: uid(), kind: 'expense', category: 'Energia/Água', description: 'Fatura de energia elétrica', amount: 18500, method: 'Transferência', date: cur + '-05', monthKey: cur, studentId: '', studentName: '', note: '' },
-    { id: uid(), kind: 'expense', category: 'Salários', description: 'Subsídio equipa auxiliar', amount: 65000, method: 'Transferência', date: cur + '-06', monthKey: cur, studentId: '', studentName: '', note: '' }
-  ];
-  DB.remindersList = [
-    { id: uid(), studentId: DB.students[8].id, studentName: DB.students[8].name, guardian: DB.students[8].guardian, phone: DB.students[8].whatsapp, monthKey: cur, sentDate: todayISO(), amountDue: 21000, channel: 'whatsapp' }
-  ];
-}
-
 /* ============ TEMAS ============ */
 function applyTheme(t, silent) {
   const next = THEMES[t] ? t : 'dark';
@@ -1211,15 +1277,32 @@ function updateCloudSidebarUI() {
         <span>${cs.syncing ? 'A sincronizar...' : (ROLE_LABELS[cs.role] || 'Ligado')}</span>
       </div>
       <button type="button" class="btn small ghost" data-act="cloud-sync" title="Sincronizar" style="padding:4px 8px;min-height:28px">↻</button>
-    </div>`;
+    </div>
+    <button type="button" class="btn small ghost" data-act="cloud-logout" style="width:100%;margin-top:6px">Terminar sessão</button>`;
   } else {
-    slot.innerHTML = `<button type="button" class="btn small ghost" data-act="cloud-login" style="width:100%">Entrar com Google</button>`;
+    slot.innerHTML = `<button type="button" class="btn small ghost" data-act="open-login" style="width:100%">Iniciar sessão</button>`;
   }
 }
 
-function enterApp(demo) {
-  if (demo || !storageHasDB()) { seedDemo(); saveDB(); }
+function showLoginError(msg) {
+  const el = $('#loginError');
+  if (!el) return;
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function goLogin() {
+  showLoginError('');
+  document.body.classList.remove('appmode');
+  document.body.classList.add('loginmode');
+  lsSet(LSV, 'login');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function openAppWorkspace() {
+  if (!storageHasDB()) { DB = defaultDB(); saveDB(); }
   else { DB = loadDB(); }
+  showLoginError('');
+  document.body.classList.remove('loginmode');
   document.body.classList.add('appmode');
   S.month = curMonthKey();
   S.view = 'painel';
@@ -1228,8 +1311,14 @@ function enterApp(demo) {
   lsSet(LSV, 'app');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
+function enterApp() {
+  if (cloudState().user) { openAppWorkspace(); }
+  else { goLogin(); }
+}
 function goLanding() {
+  showLoginError('');
   document.body.classList.remove('appmode');
+  document.body.classList.remove('loginmode');
   lsSet(LSV, 'landing');
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -1256,7 +1345,7 @@ function stopSlideAutoplay() { if (slideTimer) { clearInterval(slideTimer); slid
 function restartSlideAutoplay() {
   stopSlideAutoplay();
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  slideTimer = setInterval(() => { if (!document.body.classList.contains('appmode')) goSlide(slideIdx + 1, false); }, 5500);
+  slideTimer = setInterval(() => { if (!document.body.classList.contains('appmode') && !document.body.classList.contains('loginmode')) goSlide(slideIdx + 1, false); }, 5500);
 }
 function initSlider() {
   const slider = $('#heroSlider'); if (!slider) return;
@@ -1375,6 +1464,26 @@ function viewPainel() {
     </div>`;
   }).join('') : `<div class="empty"><b>${activeStudents().length ? 'Todas as propinas liquidadas neste mês.' : 'Sem alunos registados.'}</b>${!activeStudents().length && canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}</div>`;
 
+  const isFirstRun = activeStudents().length === 0;
+  const onboardHtml = isFirstRun ? `
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><h3>Primeiros passos da sua escola</h3><span class="sublabel">Pronto para dados reais</span></div>
+    <div class="onboard-steps">
+      <div class="ostep">
+        <div><div class="ostep-top"><span class="ostep-num">1</span><b>Configurar a escola</b></div><p style="margin-top:6px">Defina o nome, logótipo, WhatsApp, dia de vencimento e multa por atraso.</p></div>
+        <button type="button" class="btn small ghost" data-nav="definicoes">Abrir definições</button>
+      </div>
+      <div class="ostep">
+        <div><div class="ostep-top"><span class="ostep-num">2</span><b>Registar alunos</b></div><p style="margin-top:6px">Adicione turmas, encarregados, valor da propina e eventuais descontos ou bolsas.</p></div>
+        ${canEditStudents() ? '<button type="button" class="btn small" data-act="novo-aluno">+ Novo aluno</button>' : '<span class="sublabel">Disponível para Direção/Secretaria</span>'}
+      </div>
+      <div class="ostep">
+        <div><div class="ostep-top"><span class="ostep-num">3</span><b>${isSignedInCloud() ? 'Sincronizar equipa' : 'Ativar conta na nuvem'}</b></div><p style="margin-top:6px">${isSignedInCloud() ? 'Adicione colaboradores de Secretaria e Tesouraria em Definições.' : 'Inicie sessão com Google para guardar e partilhar os dados com segurança.'}</p></div>
+        ${isSignedInCloud() ? '<button type="button" class="btn small ghost" data-nav="definicoes">Gerir equipa</button>' : '<button type="button" class="btn small ghost" data-act="open-login">Iniciar sessão</button>'}
+      </div>
+    </div>
+  </div>` : '';
+
   return `
   <div class="vhead">
     <div><span class="kicker">Visão geral · ${esc(DB.school.name)}</span><h2>Painel do Mês</h2></div>
@@ -1389,6 +1498,7 @@ function viewPainel() {
       ${canEditStudents() ? '<button type="button" class="btn" data-act="novo-aluno">+ Novo aluno</button>' : ''}
     </div>
   </div>
+  ${onboardHtml}
   <div class="grid g-stats">
     <div class="card stat stat-ring">
       <div class="ring-sm"><svg viewBox="0 0 68 68"><circle class="trk" cx="34" cy="34" r="28"/><circle class="fg" cx="34" cy="34" r="28" stroke-dasharray="${ringC.toFixed(2)}" stroke-dashoffset="${ringOff.toFixed(2)}"/></svg><b>${t.taxa}%</b></div>
@@ -1648,7 +1758,6 @@ function viewDefinicoes() {
         <button type="button" class="btn ghost" data-act="import-json">Importar backup JSON</button>
         <button type="button" class="btn ghost" data-act="export-csv">Exportar pagamentos CSV</button>
         <button type="button" class="btn ghost" data-act="export-ledger-csv">Exportar caixa CSV</button>
-        <button type="button" class="btn ghost" data-act="load-demo">Carregar demonstração</button>
         ${isDirecaoRole() ? '<button type="button" class="btn danger" data-act="wipe">Apagar dados locais</button>' : ''}
       </div>
       <input type="file" id="import-file" accept=".json" class="hidden">
@@ -2047,8 +2156,9 @@ document.addEventListener('click', async e => {
   const act = t.dataset.act;
   if (act === 'scroll-top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'cycle-theme') { cycleTheme(); return; }
-  if (act === 'enter') { enterApp(false); return; }
-  if (act === 'demo') { enterApp(true); return; }
+  if (act === 'enter') { enterApp(); return; }
+  if (act === 'open-login') { goLogin(); return; }
+  if (act === 'enter-local') { openAppWorkspace(); return; }
   if (act === 'landing') { goLanding(); return; }
   if (act === 'novo-aluno') { modalNovoAluno(); return; }
   if (act === 'novo-ledger') { modalLedger(); return; }
@@ -2065,11 +2175,34 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'cloud-login') {
-    try { await window.GPCloud.signInGoogle(); toast('Sessão iniciada com Google'); }
-    catch (err) { toast('Não foi possível iniciar sessão', true); }
+    const btn = $('#btnGoogleLogin');
+    const lbl = btn?.querySelector('span');
+    if (btn) btn.disabled = true;
+    if (lbl) lbl.textContent = 'A autenticar...';
+    showLoginError('');
+    try {
+      await window.GPCloud.signInGoogle();
+      toast('Sessão iniciada com Google');
+      if (document.body.classList.contains('appmode')) render(true);
+      else openAppWorkspace();
+    } catch (err) {
+      const msg = 'Não foi possível iniciar sessão com Google. Verifique se a janela popup foi permitida e tente novamente.';
+      showLoginError(msg);
+      toast('Não foi possível iniciar sessão', true);
+    } finally {
+      if (btn) btn.disabled = false;
+      if (lbl) lbl.textContent = 'Entrar com Google';
+    }
     return;
   }
-  if (act === 'cloud-logout') { await window.GPCloud.logout(); toast('Sessão terminada'); return; }
+  if (act === 'cloud-logout') {
+    await window.GPCloud.logout();
+    DB = defaultDB();
+    saveDB();
+    goLogin();
+    toast('Sessão terminada');
+    return;
+  }
   if (act === 'cloud-sync') {
     try { await window.GPCloud.pullAll(); toast('Dados sincronizados'); }
     catch (err) { toast('Erro ao sincronizar', true); }
@@ -2126,10 +2259,6 @@ document.addEventListener('click', async e => {
     toast('Backup exportado'); return;
   }
   if (act === 'import-json') { $('#import-file')?.click(); return; }
-  if (act === 'load-demo') {
-    openConfirmModal('Carregar demonstração', 'Substituir os dados locais pelos dados de exemplo?', 'Carregar', () => { seedDemo(); saveDB(); render(true); toast('Demonstração carregada'); });
-    return;
-  }
   if (act === 'wipe') {
     openConfirmModal('Apagar dados locais', 'Apagar todos os registos guardados neste aparelho?', 'Apagar tudo', () => { DB = defaultDB(); saveDB(); render(true); toast('Dados apagados'); });
     return;
@@ -2342,12 +2471,22 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerleave', () => { $('#tooltip')?.classList.remove('on'); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
-  if (!document.body.classList.contains('appmode') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !['INPUT','TEXTAREA'].includes(e.target.tagName)) {
+  if (!document.body.classList.contains('appmode') && !document.body.classList.contains('loginmode') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !['INPUT','TEXTAREA'].includes(e.target.tagName)) {
     goSlide(e.key === 'ArrowRight' ? slideIdx + 1 : slideIdx - 1, true);
   }
 });
 
-window.addEventListener('gp-cloud-change', () => { updateCloudSidebarUI(); if (S.view === 'definicoes' && document.body.classList.contains('appmode')) render(true); });
+window.addEventListener('gp-cloud-change', (ev) => {
+  updateCloudSidebarUI();
+  const detail = ev?.detail || cloudState();
+  if (detail.user && document.body.classList.contains('loginmode')) {
+    openAppWorkspace();
+    return;
+  }
+  if (document.body.classList.contains('appmode') && S.view === 'definicoes') {
+    render(true);
+  }
+});
 window.addEventListener('gp-pwa-change', updatePWAUI);
 
 function init() {
@@ -2357,7 +2496,10 @@ function init() {
   initScrollReveals();
   updatePWAUI();
   updateCloudSidebarUI();
-  if (lsGet(LSV) === 'app' && storageHasDB()) {
+  const savedView = lsGet(LSV);
+  if (savedView === 'login') {
+    document.body.classList.add('loginmode');
+  } else if (savedView === 'app' && storageHasDB()) {
     document.body.classList.add('appmode');
     S.month = curMonthKey();
     S.view = 'painel';
