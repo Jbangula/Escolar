@@ -1538,6 +1538,7 @@ function viewAlunos() {
       <div class="lrow-val">${fmtKz(f.netFee)}<small>${f.discountAmount > 0 ? 'base ' + fmtKz(f.baseFee) : 'por mês'}</small></div>
       <div class="lrow-act">
         <button type="button" class="btn small ghost" data-ficha="${esc(s.id)}">Ficha</button>
+        <button type="button" class="btn small ghost" data-cobrar-gmail="${esc(s.id)}">Gmail</button>
         ${canEditFinance() ? `<button type="button" class="btn small" data-baixa="${esc(s.id)}">Dar baixa</button>` : ''}
         ${canEditStudents() ? `<button type="button" class="btn small ghost" data-edit-aluno="${esc(s.id)}">Editar</button><button type="button" class="btn small danger" data-del-aluno="${esc(s.id)}">Apagar</button>` : ''}
       </div>
@@ -1792,6 +1793,7 @@ function modalNovoAluno(editId) {
         <div class="field"><label for="a-guard">Encarregado</label><input id="a-guard" value="${esc(s?.guardian || '')}"></div>
         <div class="field"><label for="a-wa">WhatsApp</label><input id="a-wa" value="${esc(s?.whatsapp || '')}"></div>
       </div>
+      <div class="field"><label for="a-email">Email do Encarregado (para Gmail)</label><input id="a-email" type="email" value="${esc(s?.email || '')}" placeholder="encarregado@email.com"></div>
       <div class="fields2">
         <div class="field"><label for="a-disc-type">Desconto ou bolsa</label><select id="a-disc-type"><option value="none" ${(s?.discountType || 'none') === 'none' ? 'selected' : ''}>Sem desconto</option><option value="percent" ${s?.discountType === 'percent' ? 'selected' : ''}>Percentagem (%)</option><option value="fixed" ${s?.discountType === 'fixed' ? 'selected' : ''}>Valor fixo (Kz)</option><option value="exempt" ${s?.discountType === 'exempt' ? 'selected' : ''}>Isento / Bolsa 100%</option></select></div>
         <div class="field"><label for="a-disc-val">Valor do desconto</label><input id="a-disc-val" type="number" min="0" value="${esc(s?.discountValue ?? 0)}"></div>
@@ -1865,6 +1867,7 @@ function modalFichaAluno(sid, year) {
     </div>
     <div class="mfoot">
       <button type="button" class="btn ghost" data-declaracao-pdf="${esc(st.id)}" data-decl-year="${yr}">Declaração PDF</button>
+      <button type="button" class="btn ghost" data-cobrar-gmail="${esc(st.id)}">Gmail</button>
       ${st.whatsapp ? `<button type="button" class="btn ghost" data-cobrar="${esc(st.id)}">Cobrar WhatsApp</button>` : ''}
       <button type="button" class="btn" data-close>Fechar</button>
     </div>`, true);
@@ -1886,6 +1889,102 @@ function modalCobrar(sid) {
       <button type="button" class="btn ghost" data-copy-wa>Copiar</button>
       <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" id="wa-send-link" data-log-rem-sid="${esc(st.id)}" data-log-rem-amt="${f.falta || f.totalDue}">Abrir WhatsApp</a>
     </div>`);
+}
+
+function modalCobrarGmail(sid) {
+  const st = studentById(sid); if (!st) return;
+  const mk = S.month || curMonthKey();
+  const f = calcFeeDetails(st, mk);
+  const defaultEmail = st.email || st.parentEmail || '';
+  const msg = reminderMsg(st, mk, f.falta || f.totalDue);
+  const subject = `Aviso de Propina Pendente — ${DB.school.name || 'Escola'} (${mkLabel(mk)})`;
+  
+  openModal(`<div class="mhead"><h3>Enviar Cobrança por Gmail</h3><button type="button" class="xbtn" data-close>×</button></div>
+    <div class="mbody">
+      <p class="sublabel" style="margin-bottom:10px">Aluno: <b style="color:var(--text)">${esc(st.name)}</b> (${esc(st.turma)})</p>
+      <div class="field"><label for="gmail-to">Email do Encarregado / Destinatário</label><input id="gmail-to" type="email" value="${esc(defaultEmail)}" placeholder="encarregado@email.com"></div>
+      <div class="field"><label for="gmail-subj">Assunto do Email</label><input id="gmail-subj" value="${esc(subject)}"></div>
+      <div class="field"><label for="gmail-body">Mensagem</label><textarea id="gmail-body" rows="6">${esc(msg)}</textarea></div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn ghost" data-close>Fechar</button>
+      <button type="button" class="btn" data-send-gmail="${esc(st.id)}" data-gmail-mk="${esc(mk)}" data-gmail-amt="${f.falta || f.totalDue}">Enviar via Gmail</button>
+    </div>`);
+}
+
+async function sendGmailReminderAction(sid, mk, amt) {
+  const to = $('#gmail-to')?.value?.trim();
+  const subject = $('#gmail-subj')?.value?.trim();
+  const body = $('#gmail-body')?.value?.trim();
+  if (!to || !to.includes('@')) {
+    toast('Insira um endereço de email válido', true);
+    return;
+  }
+  
+  const confirmed = window.confirm(`Deseja enviar o email de cobrança via Gmail para ${to}?`);
+  if (!confirmed) return;
+
+  let token = await window.GPCloud?.getAccessToken?.();
+  if (!token) {
+    toast('Inicie sessão com Google para enviar emails pelo Gmail', true);
+    try {
+      await window.GPCloud?.signInGoogle?.();
+      token = await window.GPCloud?.getAccessToken?.();
+      if (!token) throw new Error('Autenticação cancelada');
+    } catch (e) {
+      toast('Autenticação Google necessária para usar o Gmail', true);
+      return;
+    }
+  }
+
+  const emailLines = [
+    `To: ${to}`,
+    `Subject: ${subject}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    'MIME-Version: 1.0',
+    '',
+    body
+  ].join('\r\n');
+
+  const raw = btoa(unescape(encodeURIComponent(emailLines)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+  try {
+    toast('A enviar email via Gmail...');
+    const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ raw })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || 'Erro ao enviar email pelo Gmail');
+    }
+
+    const rem = {
+      id: 'rem_' + Math.random().toString(36).slice(2, 9),
+      studentId: sid,
+      monthKey: mk,
+      amount: Number(amt),
+      channel: 'gmail',
+      sentDate: new Date().toISOString()
+    };
+    DB.remindersList.unshift(rem);
+    window.GPCloud?.saveReminder?.(rem);
+    saveLocal();
+    closeModal();
+    toast('Email de cobrança enviado com sucesso via Gmail!');
+    render(true);
+  } catch (err) {
+    console.error(err);
+    toast(err instanceof Error ? err.message : 'Erro ao enviar email', true);
+  }
 }
 
 function openQueueModal() {
@@ -2132,7 +2231,7 @@ function generateDeclaracaoPDF(sid, yr) {
 
 /* ============ EVENTOS ============ */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act],[data-nav],[data-shift],[data-baixa],[data-baixa-month],[data-cobrar],[data-ficha],[data-ficha-year],[data-edit-aluno],[data-del-aluno],[data-del-pay],[data-del-ledger],[data-del-member],[data-recibo],[data-filter-turma],[data-pay-tab],[data-method],[data-close],[data-save-aluno],[data-save-ledger],[data-confirm-baixa],[data-print-recibo],[data-pdf-recibo],[data-png-recibo],[data-declaracao-pdf],[data-set-theme],[data-slide],[data-confirm-action],[data-copy-wa],[data-q-nav],[data-q-mark],[data-log-rem-sid],#slidePrev,#slideNext,#b-proof-box');
+  const t = e.target.closest('[data-act],[data-nav],[data-shift],[data-baixa],[data-baixa-month],[data-cobrar],[data-cobrar-gmail],[data-send-gmail],[data-ficha],[data-ficha-year],[data-edit-aluno],[data-del-aluno],[data-del-pay],[data-del-ledger],[data-del-member],[data-recibo],[data-filter-turma],[data-pay-tab],[data-method],[data-close],[data-save-aluno],[data-save-ledger],[data-confirm-baixa],[data-print-recibo],[data-pdf-recibo],[data-png-recibo],[data-declaracao-pdf],[data-set-theme],[data-slide],[data-confirm-action],[data-copy-wa],[data-q-nav],[data-q-mark],[data-log-rem-sid],#slidePrev,#slideNext,#b-proof-box');
   if (!t) return;
 
   if (t.dataset.logRemSid) {
@@ -2274,6 +2373,11 @@ document.addEventListener('click', async e => {
   if (t.dataset.fichaYear) { closeModal(); modalFichaAluno(t.dataset.fichaSid, Number(t.dataset.fichaYear)); return; }
   if (t.dataset.declaracaoPdf) { generateDeclaracaoPDF(t.dataset.declaracaoPdf, Number(t.dataset.declYear)); return; }
   if (t.dataset.cobrar) { modalCobrar(t.dataset.cobrar); return; }
+  if (t.dataset.cobrarGmail) { modalCobrarGmail(t.dataset.cobrarGmail); return; }
+  if (t.dataset.sendGmail !== undefined) {
+    sendGmailReminderAction(t.dataset.sendGmail, t.dataset.gmailMk, t.dataset.gmailAmt);
+    return;
+  }
   if (t.dataset.qNav) { queueState.idx = Math.max(0, Math.min(queueState.list.length - 1, queueState.idx + Number(t.dataset.qNav))); renderQueueModal(); return; }
   if (t.dataset.qMark !== undefined) {
     const it = queueState.list[queueState.idx];
@@ -2329,7 +2433,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.saveAluno !== undefined) {
     const name = $('#a-name')?.value.trim(), turma = $('#a-turma')?.value.trim();
     const fee = Math.max(0, Number($('#a-fee')?.value || 0));
-    const guardian = $('#a-guard')?.value.trim() || '', whatsapp = $('#a-wa')?.value.trim() || '';
+    const guardian = $('#a-guard')?.value.trim() || '', whatsapp = $('#a-wa')?.value.trim() || '', email = $('#a-email')?.value.trim() || '';
     const discountType = $('#a-disc-type')?.value || 'none';
     const discountValue = Math.max(0, Number($('#a-disc-val')?.value || 0));
     const scholarshipReason = $('#a-reason')?.value.trim() || '';
@@ -2338,10 +2442,10 @@ document.addEventListener('click', async e => {
     let st, isNew = false;
     if (id) {
       st = studentById(id);
-      if (st) Object.assign(st, { name, turma, fee, guardian, whatsapp, discountType, discountValue, scholarshipReason });
+      if (st) Object.assign(st, { name, turma, fee, guardian, whatsapp, email, discountType, discountValue, scholarshipReason });
     } else {
       isNew = true;
-      st = { id: uid(), name, turma, guardian, whatsapp, fee, discountType, discountValue, scholarshipReason, createdAt: todayISO(), active: true };
+      st = { id: uid(), name, turma, guardian, whatsapp, email, fee, discountType, discountValue, scholarshipReason, createdAt: todayISO(), active: true };
       DB.students.push(st);
     }
     saveDB();

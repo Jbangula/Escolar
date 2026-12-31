@@ -270,11 +270,20 @@ async function switchSchool(targetSchoolId) {
 
 async function signInGoogle() {
   if (!state.configured || !auth) throw new Error('Autenticação não configurada.');
-  await signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(auth, googleProvider);
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (credential?.accessToken) {
+    state.accessToken = credential.accessToken;
+  }
+}
+
+async function getAccessToken() {
+  return state.accessToken || null;
 }
 
 async function logout() {
   if (!auth) return;
+  state.accessToken = null;
   await signOut(auth);
 }
 
@@ -287,6 +296,8 @@ async function initCloud() {
     app = initializeApp(cfg);
     auth = getAuth(app);
     googleProvider = new GoogleAuthProvider();
+    googleProvider.addScope('https://www.googleapis.com/auth/gmail.send');
+    googleProvider.addScope('https://www.googleapis.com/auth/gmail.compose');
     state.configured = true;
 
     onAuthStateChanged(auth, async user => {
@@ -309,6 +320,7 @@ async function initCloud() {
         state.role = 'direcao';
         state.isOwner = false;
         state.members = [];
+        state.accessToken = null;
       }
       state.ready = true;
       emit();
@@ -325,6 +337,7 @@ window.GPCloud = {
   getState: () => ({ ...state }),
   signInGoogle,
   logout,
+  getAccessToken,
   pullAll,
   saveSchool,
   upsertStudent,
