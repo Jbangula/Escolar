@@ -809,14 +809,9 @@ html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #00
     <div class="login-form-pane">
       <div>
         <h2>Iniciar sessão</h2>
-        <p class="sub" style="margin-top:6px">Entre com a sua conta Google e insira a palavra-passe para abrir ou criar o espaço seguro da sua escola.</p>
+        <p class="sub" style="margin-top:6px">Entre com a sua conta Google para abrir ou criar o espaço seguro da sua escola.</p>
       </div>
       <div id="loginError" class="login-err hidden" role="alert"></div>
-      <div class="field" style="margin-bottom:10px">
-        <label for="loginPassword" style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;display:block">Palavra-passe de acesso</label>
-        <input id="loginPassword" type="password" class="inp" placeholder="Ex: Escola@2026" maxlength="16" autocomplete="current-password">
-        <span class="hint" style="font-size:11.5px;color:var(--muted);margin-top:2px;display:block">8 a 16 carateres, incluindo pelo menos um número e um símbolo.</span>
-      </div>
       <button type="button" class="btn-google" id="btnGoogleLogin" data-act="cloud-login">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
@@ -826,9 +821,7 @@ html[data-theme="bw"] .toast.err{background:#fff;color:#000;border:2px solid #00
         </svg>
         <span>Entrar com Google</span>
       </button>
-      <div class="login-divider">ou</div>
-      <button type="button" class="btn ghost" style="width:100%" data-act="enter-local">Continuar offline neste dispositivo</button>
-      <p class="login-note">No primeiro acesso com Google é criada automaticamente a conta da sua escola com perfil <b>Direção</b>. Se já foi adicionado por outra escola, pode alternar pelo código em <b>Definições</b>.</p>
+      <p class="login-note">No primeiro acesso com Google e palavra-passe é criada automaticamente a conta da sua escola com perfil <b>Direção</b>. Se já foi adicionado por outra escola, pode alternar pelo código em <b>Definições</b>.</p>
       <div class="login-foot">
         <div class="theme-seg" role="group" aria-label="Escolher tema">
           <button type="button" data-set-theme="dark"><span class="swatch sw-dark"></span>Esc.</button>
@@ -1896,6 +1889,18 @@ function modalCobrar(sid) {
     </div>`);
 }
 
+function modalFirstTimePasswordSetup() {
+  openModal(`<div class="mhead"><h3>Criar Palavra-Passe de Segurança</h3></div>
+    <div class="mbody">
+      <p class="sublabel" style="margin-bottom:14px">Este é o seu primeiro acesso com a conta Google. Por favor, crie uma palavra-passe de segurança para proteger a sua escola (8 a 16 carateres, com pelo menos um número e um símbolo).</p>
+      <div class="field"><label for="new-pwd">Nova Palavra-Passe</label><input id="new-pwd" type="password" class="inp" placeholder="Ex: Escola@2026" maxlength="16"></div>
+      <div class="field"><label for="confirm-pwd">Confirmar Palavra-Passe</label><input id="confirm-pwd" type="password" class="inp" placeholder="Confirme a palavra-passe" maxlength="16"></div>
+    </div>
+    <div class="mfoot">
+      <button type="button" class="btn" data-act="save-first-pwd">Guardar Palavra-Passe e Entrar</button>
+    </div>`);
+}
+
 function modalCobrarGmail(sid) {
   const st = studentById(sid); if (!st) return;
   const mk = S.month || curMonthKey();
@@ -2260,9 +2265,7 @@ document.addEventListener('click', async e => {
   const act = t.dataset.act;
   if (act === 'scroll-top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (act === 'cycle-theme') { cycleTheme(); return; }
-  if (act === 'enter') { enterApp(); return; }
   if (act === 'open-login') { goLogin(); return; }
-  if (act === 'enter-local') { openAppWorkspace(); return; }
   if (act === 'landing') { goLanding(); return; }
   if (act === 'novo-aluno') { modalNovoAluno(); return; }
   if (act === 'novo-ledger') { modalLedger(); return; }
@@ -2279,13 +2282,6 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'cloud-login') {
-    const pwd = $('#loginPassword')?.value?.trim();
-    const pwdRegex = /^(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,16}$/;
-    if (!pwd || !pwdRegex.test(pwd)) {
-      showLoginError('A palavra-passe deve ter entre 8 e 16 carateres, incluindo pelo menos um número e um símbolo.');
-      toast('Palavra-passe inválida', true);
-      return;
-    }
     const btn = $('#btnGoogleLogin');
     const lbl = btn?.querySelector('span');
     if (btn) btn.disabled = true;
@@ -2293,9 +2289,13 @@ document.addEventListener('click', async e => {
     showLoginError('');
     try {
       await window.GPCloud.signInGoogle();
-      toast('Sessão iniciada com Google e palavra-passe validada');
-      if (document.body.classList.contains('appmode')) render(true);
-      else openAppWorkspace();
+      toast('Sessão iniciada com Google');
+      if (!DB.school?.securePassword) {
+        modalFirstTimePasswordSetup();
+      } else {
+        if (document.body.classList.contains('appmode')) render(true);
+        else openAppWorkspace();
+      }
     } catch (err) {
       const msg = 'Não foi possível iniciar sessão com Google. Verifique se a janela popup foi permitida e tente novamente.';
       showLoginError(msg);
@@ -2304,6 +2304,29 @@ document.addEventListener('click', async e => {
       if (btn) btn.disabled = false;
       if (lbl) lbl.textContent = 'Entrar com Google';
     }
+    return;
+  }
+  if (act === 'save-first-pwd') {
+    const p1 = $('#new-pwd')?.value?.trim();
+    const p2 = $('#confirm-pwd')?.value?.trim();
+    const pwdRegex = /^(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,16}$/;
+    if (!p1 || !pwdRegex.test(p1)) {
+      toast('A palavra-passe deve ter 8 a 16 carateres, incluindo pelo menos um número e um símbolo.', true);
+      return;
+    }
+    if (p1 !== p2) {
+      toast('As palavras-passe não coincidem.', true);
+      return;
+    }
+    DB.school.securePassword = p1;
+    saveDB();
+    if (isSignedInCloud()) {
+      window.GPCloud.saveSchool(DB.school).catch(() => {});
+    }
+    closeModal();
+    toast('Palavra-passe criada com sucesso!');
+    if (document.body.classList.contains('appmode')) render(true);
+    else openAppWorkspace();
     return;
   }
   if (act === 'cloud-logout') {
